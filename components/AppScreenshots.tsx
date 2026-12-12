@@ -15,7 +15,15 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const autoplay = useRef(
-    Autoplay({ delay: 2800, stopOnInteraction: false, stopOnMouseEnter: true })
+    Autoplay({
+      delay: 2800,
+      stopOnInteraction: false,
+      stopOnMouseEnter: true,
+      // No auto-sliding for visitors who prefer reduced motion
+      playOnInit:
+        typeof window === "undefined" ||
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    })
   );
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
@@ -44,9 +52,9 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
 
   return (
     <>
-      <div className="mt-5 pt-5 border-t border-white/5">
+      <div className="mt-5 pt-5 border-t border-border">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-[11px] uppercase tracking-widest text-muted-foreground font-medium">
+          <span className="text-[11px] text-muted-foreground font-medium">
             Screenshots
           </span>
           <button
@@ -147,6 +155,14 @@ function ScreenshotLightbox({
     containScroll: "trimSnaps",
   });
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Move focus into the dialog on open, give it back on close
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => previouslyFocused?.focus?.();
+  }, []);
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
@@ -185,15 +201,18 @@ function ScreenshotLightbox({
       className="fixed inset-0 z-[80] bg-background/85 backdrop-blur-2xl flex flex-col"
       onClick={onClose}
       role="dialog"
+      aria-modal="true"
       aria-label={`${appName} screenshots`}
+      // Stops Lenis smooth-scroll from scrolling the page behind the dialog
+      data-lenis-prevent
     >
       {/* Header */}
       <div
-        className="relative z-10 flex items-center justify-between px-6 md:px-12 py-5 border-b border-white/5"
+        className="relative z-10 flex items-center justify-between px-6 md:px-12 py-5 border-b border-border"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
-          <div className="text-xs uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             Showcase
           </div>
           <div className="text-lg md:text-xl font-bold text-foreground">
@@ -201,16 +220,17 @@ function ScreenshotLightbox({
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground font-mono tabular-nums">
+          <span className="text-sm text-muted-foreground tabular-nums">
             {String(selectedIndex + 1).padStart(2, "0")}{" "}
             <span className="opacity-50">
               / {String(screenshots.length).padStart(2, "0")}
             </span>
           </span>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg bg-secondary/60 border border-white/5 text-foreground hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg bg-secondary/60 border border-border text-foreground hover:bg-white/10 transition-colors"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -294,7 +314,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative h-full max-h-[80vh] aspect-[9/19.5]">
       <div className="absolute inset-0 rounded-[3rem] border-[10px] border-white/10 bg-black shadow-2xl shadow-primary/20 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-b-2xl z-10 border-x border-b border-white/5" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-b-2xl z-10 border-x border-b border-border" />
         <div className="w-full h-full overflow-hidden rounded-[2.25rem]">
           {children}
         </div>

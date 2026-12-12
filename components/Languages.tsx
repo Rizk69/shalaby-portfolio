@@ -1,55 +1,34 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Languages as LanguagesIcon } from "lucide-react";
 import type { Language } from "@/types/portfolio";
 
 interface LanguagesProps {
   data: Language[];
 }
 
+/** Sits directly under Education and reuses its row layout. */
 export function Languages({ data }: LanguagesProps) {
   if (!data?.length) return null;
 
   return (
-    <section id="languages" className="py-16 md:py-20">
-      <div className="max-w-5xl mx-auto px-6 md:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="glass-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-10"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <LanguagesIcon className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
-                Languages
-              </div>
-              <div className="text-lg font-bold text-foreground">
-                Communication
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 md:ml-auto">
+    <section id="languages" aria-labelledby="languages-title" className="pb-20 md:pb-28">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="grid md:grid-cols-12 gap-x-12 gap-y-3 py-7 border-b border-border">
+          <h2
+            id="languages-title"
+            className="md:col-span-3 text-sm font-medium text-foreground md:pt-1"
+          >
+            Languages
+          </h2>
+          <ul className="md:col-span-9 flex flex-wrap gap-x-10 gap-y-2">
             {data.map((lang) => (
-              <div
-                key={lang.name}
-                className="px-4 py-2.5 rounded-xl bg-secondary/60 border border-white/5 flex items-center gap-2.5"
-              >
-                <span className="font-semibold text-foreground">{lang.name}</span>
-                <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />
-                <span className="text-sm text-muted-foreground">
-                  {lang.proficiency}
+              <li key={lang.name} className="text-lg md:text-xl font-semibold tracking-[-0.015em]">
+                {lang.name}{" "}
+                <span className="text-base font-normal text-muted-foreground">
+                  ({lang.proficiency.toLowerCase()})
                 </span>
-              </div>
+              </li>
             ))}
-          </div>
-        </motion.div>
+          </ul>
+        </div>
       </div>
     </section>
   );

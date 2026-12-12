@@ -2,55 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Palette taken from Flutter's own brand: deep navy, Flutter sky blue and
+ * Dart teal. Fonts (--font-sans, --font-code) come from next/font in
+ * app/layout.tsx.
+ */
 :root {
-  /* Premium dark mode theme */
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --background: 213 74% 9%; /* #061528 Flutter navy, deepened */
+  --foreground: 212 73% 95%; /* #E8F1FB */
 
-  --background: 240 10% 4%;
-  --foreground: 0 0% 98%;
+  --card: 215 71% 13%; /* panels */
+  --card-foreground: 212 73% 95%;
 
-  --card: 240 10% 6%;
-  --card-foreground: 0 0% 98%;
+  --primary: 197 98% 53%; /* #13B9FD Flutter sky */
+  --primary-foreground: 213 74% 9%; /* navy text on sky = high contrast */
 
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 98%;
+  --secondary: 214 58% 17%;
+  --secondary-foreground: 212 73% 95%;
 
-  --primary: 199 89% 48%; /* Vibrant Flutter/Tech Blue */
-  --primary-foreground: 0 0% 100%;
+  --muted: 214 58% 17%;
+  --muted-foreground: 212 30% 68%; /* #8EA6C2 */
 
-  --secondary: 240 10% 12%;
-  --secondary-foreground: 0 0% 98%;
+  --accent: 197 98% 53%;
+  --accent-foreground: 213 74% 9%;
 
-  --muted: 240 10% 12%;
-  --muted-foreground: 240 5% 65%;
+  --teal: 177 100% 35%; /* #00B4AB Dart teal */
 
-  --accent: 199 89% 48%;
-  --accent-foreground: 0 0% 100%;
+  --destructive: 0 73% 41%; /* Flutter DEBUG-banner red */
+  --destructive-foreground: 0 0% 100%;
 
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-
-  --border: 240 10% 15%;
-  --input: 240 10% 15%;
-  --ring: 199 89% 48%;
+  --border: 213 55% 21%;
+  --ring: 197 98% 53%;
 
   --radius: 0.75rem;
+
+  color-scheme: dark;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  html {
+    /* Anchor jumps land below the fixed navbar */
+    scroll-padding-top: 5.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary-foreground;
-    font-family: var(--font-sans);
+    font-family: var(--font-sans), system-ui, sans-serif;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
     @apply font-semibold tracking-tight;
+    text-wrap: balance;
   }
-  /* Lenis controls smooth scrolling; keep these defaults */
+
+  /* Visible keyboard focus everywhere, invisible for mouse clicks */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  /* Lenis controls smooth scrolling on desktop; keep these defaults */
   html.lenis, html.lenis body {
     height: auto;
   }
@@ -63,28 +80,62 @@
   .lenis.lenis-stopped {
     overflow: hidden;
   }
+
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: hsl(240 10% 6%);
+    background: hsl(213 74% 7%);
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(240 10% 18%);
+    background: hsl(213 55% 21%);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(199 89% 48% / 0.5);
+    background: hsl(197 98% 53% / 0.5);
+  }
+}
+
+/* Respect the OS "reduce motion" setting: entrance animations finish
+   instantly, looping decorations stop. */
+/* AI core mark (chat bubbles) */
+.core-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core-spin 2.4s linear infinite;
+}
+.core-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core-talk 0.45s ease-in-out infinite alternate;
+}
+@keyframes core-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes core-talk {
+  from { transform: scale(0.88); }
+  to { transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 @layer utilities {
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-blue-400 to-teal-400;
+    @apply text-primary;
   }
+  /* Flat panel: a quiet surface, not frosted glass with a drop shadow */
   .glass-card {
-    @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-2xl shadow-black/40;
+    @apply bg-card/70 border border-border;
   }
   /* Subtle dotted grid background, fades from center */
   .bg-grid-fade {
@@ -94,4 +145,24 @@
     mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 75%);
     -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 75%);
   }
+}
+
+/* ----------------------------------------------------------------------
+ * Flutter "debug paint" (debugPaintSizeEnabled) look for the hot-reload
+ * playground: every widget box gets a cyan outline, padding gets a blue
+ * tint. Toggled from the editor with `debugPaint: true`.
+ * -------------------------------------------------------------------- */
+[data-debug-paint="true"] .dp {
+  outline: 1px solid rgb(0 229 255 / 0.9);
+  outline-offset: -1px;
+}
+[data-debug-paint="true"] .dp-pad {
+  box-shadow: inset 0 0 0 6px rgb(68 138 255 / 0.28);
+}
+[data-debug-paint="true"] .dp-gap {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(255 235 59 / 0.35) 0 2px,
+    transparent 2px 6px
+  );
 }

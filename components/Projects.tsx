@@ -39,7 +39,7 @@ export function Projects({ data }: ProjectsProps) {
   if (!data?.length) return null;
 
   return (
-    <section id="projects" className="py-16 md:py-24 bg-secondary/20 relative">
+    <section id="projects" className="py-20 md:py-28 border-t border-border relative">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <SectionHeading
           title="Featured Projects"
@@ -47,17 +47,23 @@ export function Projects({ data }: ProjectsProps) {
         />
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-2 mb-10">
+        <div
+          role="group"
+          aria-label="Filter projects by category"
+          className="flex flex-wrap gap-2 mb-10"
+        >
           {categories.map((cat) => {
             const isActive = active === cat;
             return (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => setActive(cat)}
                 className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${
                   isActive
-                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/25"
-                    : "bg-secondary/40 text-muted-foreground border-white/5 hover:text-foreground hover:border-white/20"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-secondary/40 text-muted-foreground border-border hover:text-foreground hover:border-white/20"
                 }`}
               >
                 {cat}
@@ -92,12 +98,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.45, delay: index * 0.05 }}
-      className="glass-card rounded-2xl p-6 flex flex-col h-full group hover:-translate-y-2 hover:border-primary/30 transition-all duration-300 relative overflow-hidden"
+      className="glass-card rounded-2xl p-6 flex flex-col h-full group hover:border-primary/40 transition-colors relative overflow-hidden"
     >
-      {/* Background category glow */}
-      <div
-        className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${gradient} opacity-10 blur-3xl pointer-events-none`}
-      />
 
       {/* Header */}
       <div className="flex justify-between items-start mb-5 relative">
@@ -106,12 +108,12 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           <img
             src={icon}
             alt={`${project.name} icon`}
-            className="w-14 h-14 rounded-2xl shadow-lg border border-white/10"
+            className="w-14 h-14 rounded-2xl border border-white/10"
             loading="lazy"
           />
         ) : (
           <div
-            className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center shadow-lg`}
+            className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center`}
           >
             <Smartphone className="w-6 h-6" />
           </div>
@@ -145,7 +147,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
       {/* Category + Rating row */}
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <span className="inline-flex items-center w-fit text-[11px] font-mono uppercase tracking-widest text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full">
+        <span className="inline-flex items-center w-fit text-[11px] text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full">
           {project.category}
         </span>
         {rating !== null && rating !== undefined && rating > 0 && (
@@ -160,13 +162,13 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           </span>
         )}
         {project.appStore && (
-          <span className="text-[11px] font-medium text-muted-foreground bg-secondary/60 border border-white/5 px-2.5 py-0.5 rounded-full">
+          <span className="text-[11px] font-medium text-muted-foreground bg-secondary/60 border border-border px-2.5 py-0.5 rounded-full">
             Live on App Store
           </span>
         )}
       </div>
 
-      <h3 className="text-xl font-bold mb-1 group-hover:text-primary transition-colors inline-flex items-center gap-1">
+      <h3 className="text-xl font-semibold mb-1 group-hover:text-primary transition-colors inline-flex items-center gap-1">
         {project.name}
         <ArrowUpRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
       </h3>
@@ -187,7 +189,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               key={i}
               className="text-xs text-muted-foreground/90 flex items-start gap-2"
             >
-              <span className="text-primary mt-0.5">▹</span>
+              <span aria-hidden className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-primary" />
               <span>{h}</span>
             </li>
           ))}
@@ -195,11 +197,11 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       )}
 
       {project.technologies && project.technologies.length > 0 && (
-        <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+        <div className="flex flex-wrap gap-2 pt-4 border-t border-border">
           {project.technologies.map((tech, i) => (
             <span
               key={i}
-              className="text-[11px] font-mono text-muted-foreground bg-white/5 px-2 py-1 rounded-md"
+              className="text-[11px] text-muted-foreground bg-white/5 px-2 py-1 rounded-md"
             >
               {tech}
             </span>

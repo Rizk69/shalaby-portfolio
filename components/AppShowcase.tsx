@@ -49,7 +49,7 @@ export function AppShowcase({
   if (slides.length === 0) return null;
 
   return (
-    <section id="showcase" className="bg-secondary/10">
+    <section id="showcase" className="border-t border-border">
       {/* Mobile: swipeable carousel (fluid, finger-friendly) */}
       <div className="lg:hidden">
         <MobileShowcase projects={projects} />
@@ -89,11 +89,7 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
     <div className="relative py-16 overflow-hidden">
       {/* Eyebrow */}
       <div className="text-center mb-8 px-6">
-        <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-primary mb-3">
-          <span className="w-6 h-px bg-primary" /> Showcase{" "}
-          <span className="w-6 h-px bg-primary" />
-        </div>
-        <h2 className="text-2xl font-bold leading-tight">
+        <h2 className="text-2xl font-semibold leading-tight">
           Apps shipped to production
         </h2>
         <p className="text-sm text-muted-foreground mt-2">
@@ -121,7 +117,7 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
           type="button"
           onClick={() => emblaApi?.scrollPrev()}
           disabled={selectedIndex === 0}
-          className="p-2 rounded-full bg-secondary/60 border border-white/5 text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-2 rounded-full bg-secondary/60 border border-border text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
           aria-label="Previous"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -147,7 +143,7 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
           type="button"
           onClick={() => emblaApi?.scrollNext()}
           disabled={selectedIndex === projects.length - 1}
-          className="p-2 rounded-full bg-secondary/60 border border-white/5 text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-2 rounded-full bg-secondary/60 border border-border text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
           aria-label="Next"
         >
           <ChevronRight className="w-4 h-4" />
@@ -173,11 +169,11 @@ function MobileShowcaseCard({ project }: { project: Project }) {
           />
         )}
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-bold text-foreground truncate">
+          <h3 className="text-lg font-semibold text-foreground truncate">
             {project.name}
           </h3>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
+            <span className="text-[10px] text-primary">
               {project.category}
             </span>
             {project.appStore?.rating ? (
@@ -196,7 +192,7 @@ function MobileShowcaseCard({ project }: { project: Project }) {
           <div className="relative w-[180px] aspect-[9/19.5]">
             <div className="absolute inset-0 -z-10 bg-primary/20 blur-[60px] rounded-full" />
             <div className="relative w-full h-full rounded-[2rem] border-[8px] border-white/10 bg-black shadow-xl shadow-primary/20 overflow-hidden">
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-b-xl z-10 border-x border-b border-white/5" />
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-b-xl z-10 border-x border-b border-border" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={firstScreenshot}
@@ -225,7 +221,7 @@ function MobileShowcaseCard({ project }: { project: Project }) {
           {project.technologies.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="px-2 py-0.5 text-[10px] font-mono bg-white/5 border border-white/10 rounded text-muted-foreground"
+              className="px-2 py-0.5 text-[10px] bg-white/5 border border-white/10 rounded text-muted-foreground"
             >
               {t}
             </span>
@@ -238,7 +234,7 @@ function MobileShowcaseCard({ project }: { project: Project }) {
           href={project.storeLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-auto inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-primary text-primary-foreground font-medium text-sm shadow-lg shadow-primary/25"
+          className="mt-auto inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-primary text-primary-foreground font-medium text-sm"
         >
           View on App Store
           <ArrowUpRight className="w-4 h-4" />
@@ -265,8 +261,6 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
     mass: 0.35,
   });
   const phoneY = useTransform(smoothProgress, [0, 1], [-12, 12]);
-  const glow1X = useTransform(scrollYProgress, [0, 1], [-100, 100]);
-  const glow2X = useTransform(scrollYProgress, [0, 1], [100, -100]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   useMotionValueEvent(scrollYProgress, "change", (v) => {
@@ -280,33 +274,27 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
   const currentProject = current.project;
 
   return (
-    <section
+    <div
       ref={ref}
       className="relative"
-      style={{ height: `${slides.length * 100}vh` }}
+      // ~60% of a screen of scrolling per slide (was a full screen each,
+      // which made the section feel endless)
+      style={{ height: `calc(${slides.length} * 60vh + 100vh)` }}
     >
-      <div className="sticky top-0 h-screen overflow-hidden flex items-center">
-        <div className="absolute inset-0 bg-grid-fade pointer-events-none" />
-        <motion.div
-          style={{ x: glow1X }}
-          className="absolute top-1/3 -left-32 w-[480px] h-[480px] bg-primary/15 rounded-full blur-[140px] opacity-60 pointer-events-none"
-        />
-        <motion.div
-          style={{ x: glow2X }}
-          className="absolute bottom-1/4 -right-32 w-[520px] h-[520px] bg-teal-500/10 rounded-full blur-[160px] opacity-60 pointer-events-none"
-        />
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
 
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 text-center z-10">
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
-            <span className="w-8 h-px bg-primary" /> Showcase{" "}
-            <span className="w-8 h-px bg-primary" />
-          </div>
-          <h2 className="text-3xl font-bold mt-2">
+        {/* Heading sits in the flow, below the fixed navbar, so it can never
+            be covered by the navbar or the phone on shorter screens. */}
+        <div className="relative z-10 shrink-0 pt-24 text-center">
+          <h2 className="text-3xl font-medium tracking-[-0.03em] mt-2">
             Apps shipped to production
           </h2>
         </div>
 
-        <div className="absolute top-28 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+        <div
+          className="relative z-10 shrink-0 mt-4 flex items-center justify-center gap-1.5"
+          aria-hidden
+        >
           {slides.map((_, i) => (
             <div
               key={i}
@@ -321,7 +309,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
           ))}
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-12 w-full grid grid-cols-12 gap-16 items-center">
+        <div className="relative flex-1 min-h-0 max-w-7xl mx-auto px-12 w-full grid grid-cols-12 gap-16 items-center">
           <div className="col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
@@ -341,7 +329,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                     />
                   )}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center text-[11px] font-mono uppercase tracking-widest text-primary bg-primary/10 border border-primary/20 px-2.5 py-1 rounded-full">
+                    <span className="inline-flex items-center text-[11px] text-primary bg-primary/10 border border-primary/20 px-2.5 py-1 rounded-full">
                       {currentProject.category}
                     </span>
                     {currentProject.appStore?.rating ? (
@@ -353,8 +341,8 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                   </div>
                 </div>
 
-                <h3 className="text-5xl xl:text-6xl font-bold mb-3 leading-[1.05]">
-                  <span className="text-gradient">{currentProject.name}</span>
+                <h3 className="text-4xl xl:text-6xl font-medium tracking-[-0.04em] mb-3 leading-[1.02]">
+                  {currentProject.name}
                 </h3>
 
                 {currentProject.tagline && (
@@ -375,7 +363,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                           key={i}
                           className="text-sm text-muted-foreground/90 flex items-start gap-2.5"
                         >
-                          <span className="text-primary mt-1.5">▸</span>
+                          <span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-primary" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -387,7 +375,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                     {currentProject.technologies.map((t) => (
                       <span
                         key={t}
-                        className="px-2.5 py-1 text-[11px] font-mono bg-white/5 border border-white/10 rounded-md text-muted-foreground"
+                        className="px-2.5 py-1 text-[11px] bg-white/5 border border-white/10 rounded-md text-muted-foreground"
                       >
                         {t}
                       </span>
@@ -400,7 +388,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                     href={currentProject.storeLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all"
                   >
                     View on App Store
                     <ArrowUpRight className="w-4 h-4" />
@@ -413,12 +401,13 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
           <div className="col-span-5 flex justify-center">
             <motion.div
               style={{ y: phoneY }}
-              className="relative w-[280px] aspect-[9/19.5]"
+              // Phone scales with the viewport height so it always fits
+              className="relative h-[min(600px,calc(100vh-15rem))] aspect-[9/19.5]"
             >
               <div className="absolute inset-0 -z-10 bg-primary/25 blur-[110px] rounded-full" />
 
               <div className="relative w-full h-full rounded-[3rem] border-[10px] border-white/10 bg-black shadow-2xl shadow-primary/30 overflow-hidden">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-b-2xl z-30 border-x border-b border-white/5" />
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-b-2xl z-30 border-x border-b border-border" />
 
                 <div className="absolute inset-0 rounded-[2.25rem] overflow-hidden">
                   <AnimatePresence>
@@ -462,7 +451,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                 )}
               </div>
 
-              <div className="absolute -right-12 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-2 text-xs font-mono text-muted-foreground tabular-nums">
+              <div className="absolute -right-12 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-2 text-xs text-muted-foreground tabular-nums">
                 <span className="text-foreground font-semibold text-base">
                   {String(activeIndex + 1).padStart(2, "0")}
                 </span>
@@ -473,11 +462,14 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
           </div>
         </div>
 
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground/60 tracking-widest uppercase flex items-center gap-2">
+        <div
+          className="relative shrink-0 pb-6 pt-2 text-xs text-muted-foreground/60 flex items-center justify-center gap-2"
+          aria-hidden
+        >
           <span>Scroll to explore</span>
-          <span className="text-primary">→</span>
+          <span className="text-primary">↓</span>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

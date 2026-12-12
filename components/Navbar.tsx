@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
+  { name: "Ask AI", href: "#ask", id: "ask" },
   { name: "About", href: "#about", id: "about" },
   { name: "Experience", href: "#experience", id: "experience" },
   { name: "Projects", href: "#projects", id: "projects" },
@@ -20,9 +21,19 @@ export function Navbar() {
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Close the mobile menu with Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const ids = ["home", ...LINKS.map((l) => l.id), "contact"];
@@ -48,32 +59,33 @@ export function Navbar() {
   }, []);
 
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+    <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-background/80 backdrop-blur-xl border-b border-white/5 py-4"
+          ? "bg-background/80 backdrop-blur-xl border-b border-border py-4"
           : "bg-transparent py-6"
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
         <a
           href="#home"
-          className="text-xl font-bold tracking-tighter text-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
+          aria-label="Mohamed — back to top"
+          className="text-xl font-semibold tracking-tighter text-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
         >
-          <span className="text-gradient">Mohamed</span>
+          <span>Mohamed</span>
           <span className="text-primary">.</span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-1 bg-secondary/30 border border-white/5 backdrop-blur-md rounded-full p-1">
+        <nav
+          aria-label="Main"
+          className="hidden md:flex items-center gap-1 bg-secondary/30 border border-border backdrop-blur-md rounded-full p-1">
           {LINKS.map((link) => {
             const isActive = active === link.id;
             return (
               <a
                 key={link.name}
                 href={link.href}
+                aria-current={isActive ? "location" : undefined}
                 className={`relative px-4 py-1.5 text-sm font-medium rounded-full transition-colors ${
                   isActive
                     ? "text-foreground"
@@ -95,35 +107,44 @@ export function Navbar() {
 
         <a
           href="#contact"
-          className="hidden md:inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+          className="hidden md:inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
         >
           Hire me
         </a>
 
         <button
-          className="md:hidden p-2 rounded-lg text-foreground border border-white/5 bg-secondary/60"
+          type="button"
+          className="md:hidden p-2.5 rounded-lg text-foreground border border-border bg-secondary/60"
           onClick={() => setOpen((s) => !s)}
-          aria-label="Toggle menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
         >
-          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {open ? (
+            <X className="w-5 h-5" aria-hidden />
+          ) : (
+            <Menu className="w-5 h-5" aria-hidden />
+          )}
         </button>
       </div>
 
       <AnimatePresence>
         {open && (
           <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-white/5 mt-4"
+            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border mt-4"
           >
-            <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col gap-4">
+            <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-1">
               {LINKS.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className={`text-base font-medium transition-colors ${
+                  className={`py-2.5 text-base font-medium transition-colors ${
                     active === link.id
                       ? "text-primary"
                       : "text-muted-foreground hover:text-foreground"
@@ -143,6 +164,6 @@ export function Navbar() {
           </motion.nav>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

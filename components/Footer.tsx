@@ -1,7 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, Heart, MapPin, Phone, ArrowRight } from "lucide-react";
+import { Github, Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import type { PersonalInfo } from "@/types/portfolio";
 
 interface FooterProps {
@@ -10,84 +7,57 @@ interface FooterProps {
 
 export function Footer({ data }: FooterProps) {
   return (
-    <footer
-      id="contact"
-      className="relative bg-background pt-24 pb-12 border-t border-white/5 overflow-hidden"
-    >
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+    <footer id="contact" className="relative z-10 border-t border-border pt-20 md:pt-28 pb-10">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <h2 className="text-4xl md:text-6xl font-medium tracking-[-0.04em] leading-[1.02] mb-4">
+          Have an app in mind?
+        </h2>
+        <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl mb-10">
+          I&apos;m open to freelance projects and full-time roles. Tell me what
+          you&apos;re building.
+        </p>
 
-      <div className="max-w-5xl mx-auto px-6 md:px-12 relative">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col items-center text-center mb-16"
+        {/* The email address itself is the call to action */}
+        <a
+          href={`mailto:${data.email}`}
+          className="group inline-block text-[clamp(1.6rem,5.5vw,4.5rem)] font-medium tracking-[-0.04em] leading-none text-foreground hover:text-primary transition-colors break-all"
         >
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary mb-4">
-            <span className="w-8 h-px bg-primary" /> Contact
-          </div>
-          <h2 className="text-3xl md:text-5xl font-bold mb-4 text-foreground leading-tight">
-            Let&apos;s build the next
-            <br />
-            <span className="text-gradient">great mobile app</span> together.
-          </h2>
-          <p className="text-muted-foreground max-w-xl mb-10 leading-relaxed">
-            I&apos;m currently open to new freelance and full-time opportunities.
-            Whether you have a project in mind or just want to chat — drop a line.
-          </p>
+          {data.email}
+          <span
+            aria-hidden
+            className="block h-[3px] mt-3 w-full origin-left scale-x-[0.15] bg-primary transition-transform duration-500 group-hover:scale-x-100"
+          />
+        </a>
 
+        <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-muted-foreground">
           <a
-            href={`mailto:${data.email}`}
-            className="px-7 py-3.5 rounded-xl bg-primary text-primary-foreground font-medium inline-flex items-center gap-2 hover:bg-primary/90 hover:-translate-y-0.5 transition-all shadow-lg shadow-primary/25 mb-10"
+            href={`tel:${data.phone.replace(/\s/g, "")}`}
+            className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
           >
-            Say hello
-            <ArrowRight className="w-4 h-4" />
+            <Phone className="w-4 h-4" aria-hidden />
+            {data.phone}
           </a>
+          <span className="inline-flex items-center gap-2">
+            <MapPin className="w-4 h-4" aria-hidden />
+            {data.location}
+          </span>
+        </div>
 
-          <div className="grid sm:grid-cols-3 gap-3 w-full max-w-2xl">
-            <a
-              href={`mailto:${data.email}`}
-              className="glass-card rounded-xl p-4 flex items-center gap-3 hover:border-primary/30 transition-colors group"
-            >
-              <Mail className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors truncate">
-                {data.email}
-              </span>
-            </a>
-            <a
-              href={`tel:${data.phone.replace(/\s/g, "")}`}
-              className="glass-card rounded-xl p-4 flex items-center gap-3 hover:border-primary/30 transition-colors group"
-            >
-              <Phone className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors truncate">
-                {data.phone}
-              </span>
-            </a>
-            <div className="glass-card rounded-xl p-4 flex items-center gap-3">
-              <MapPin className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-sm text-muted-foreground">{data.location}</span>
-            </div>
-          </div>
-        </motion.div>
-
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-white/5">
-          <p className="text-sm text-muted-foreground flex items-center gap-2">
-            Built with <Heart className="w-4 h-4 text-primary fill-primary" /> by{" "}
-            <span className="text-foreground font-medium">{data.name}</span>
+        <div className="mt-20 pt-8 border-t border-border flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-6">
+          <p className="text-sm text-muted-foreground">
+            © {new Date().getFullYear()} {data.name}
           </p>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1 text-muted-foreground">
             {data.github && (
               <a
                 href={data.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-secondary/60 border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
+                className="p-2.5 rounded-lg hover:text-foreground hover:bg-white/5 transition-colors"
                 aria-label="GitHub"
               >
-                <Github className="w-4 h-4" />
+                <Github className="w-5 h-5" />
               </a>
             )}
             {data.linkedin && (
@@ -95,18 +65,18 @@ export function Footer({ data }: FooterProps) {
                 href={data.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-secondary/60 border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
+                className="p-2.5 rounded-lg hover:text-foreground hover:bg-white/5 transition-colors"
                 aria-label="LinkedIn"
               >
-                <Linkedin className="w-4 h-4" />
+                <Linkedin className="w-5 h-5" />
               </a>
             )}
             <a
               href={`mailto:${data.email}`}
-              className="p-2.5 rounded-lg bg-secondary/60 border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
+              className="p-2.5 rounded-lg hover:text-foreground hover:bg-white/5 transition-colors"
               aria-label="Email"
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-5 h-5" />
             </a>
           </div>
         </div>

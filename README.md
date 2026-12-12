@@ -4,15 +4,15 @@
 
 **Flutter Developer · 3 years shipping production mobile apps · iOS + Android**
 
-[![Live](https://img.shields.io/badge/Live-shalabby--portfolio.vercel.app-0ea5e9?style=for-the-badge&logo=vercel&logoColor=white)](https://shalabby-portfolio.vercel.app)
+[![Live](https://img.shields.io/badge/Live-m--shalaby.me-0ea5e9?style=for-the-badge&logo=vercel&logoColor=white)](https://m-shalaby.me)
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06b6d4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11-ff0080?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion)
 
-A cinematic single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Lenis smooth-scroll. Live App Store metadata (icons, ratings, screenshots) is pulled at build time and gracefully scraped when the iTunes API falls short.
+A single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Lenis smooth-scroll. The hero is a live Flutter "hot reload" playground. Live App Store metadata (icons, ratings, screenshots) is pulled at build time and gracefully scraped when the iTunes API falls short.
 
-[Live Demo →](https://shalabby-portfolio.vercel.app)  ·  [Email](mailto:mrizk5500@icloud.com)  ·  [LinkedIn](https://www.linkedin.com/in/mohamed-rizk-shalaby)
+[Live Demo →](https://m-shalaby.me)  ·  [Email](mailto:mrizk5500@icloud.com)  ·  [LinkedIn](https://www.linkedin.com/in/mohamed-rizk-shalaby)
 
 </div>
 
@@ -20,15 +20,16 @@ A cinematic single-page portfolio built with Next.js 15, Tailwind, Framer Motion
 
 ## ✨ Highlights
 
-- **Cinematic Hero** with magnetic CTAs, parallax glows, and a phone mockup that cycles real App Store screenshots
+- **AI assistant**: visitors ask about my apps, experience and skills in Arabic or English, and Claude answers from my CV (`/api/chat`, streamed)
+- **Hot Reload playground hero**: edit the values in a `main.dart` snippet (accent colour, brightness, layout, debug paint) and the phone preview reloads, just like `flutter run`. Press `r` to hot reload.
 - **Sticky AppShowcase** — a pinned phone in the middle of the viewport that cross-fades screenshots while content swaps as you scroll
 - **Real App Store data** — iTunes Lookup API + HTML scrape fallback for icons, ratings, and screenshots
 - **Fluid embla carousels** with autoplay, peek, and a phone-framed lightbox with keyboard navigation
 - **Lenis smooth scroll** + scroll progress bar + scroll-linked animations everywhere
 - **Active section indicator** in the Navbar (IntersectionObserver + Framer Motion `layoutId`)
-- **Filterable Projects grid** with category-tinted gradients
-- **Dark, premium dark UI** with dotted-grid backdrop, glass cards, and a Flutter-blue accent
-- 100% **static** — deploys anywhere, no backend required
+- **Filterable Projects grid**
+- **Flutter-brand palette**: deep navy with Flutter blue, Bricolage Grotesque for text and JetBrains Mono only for real code
+- Static pages plus one serverless route (`/api/chat`) for the AI assistant
 
 ## 🧱 Tech Stack
 
@@ -46,30 +47,38 @@ A cinematic single-page portfolio built with Next.js 15, Tailwind, Framer Motion
 
 ```
 app/
-  layout.tsx          Root layout · fonts · SmoothScroll · ScrollProgress
-  page.tsx            Composes all sections
-  globals.css         Theme variables · utilities · custom scrollbar
+  layout.tsx          Root layout · next/font · SEO metadata · skip link
+  page.tsx            Composes all sections · JSON-LD (Person schema)
+  globals.css         Theme variables · utilities · reduced-motion rules
+  icon.svg            Favicon (M. monogram)
+  apple-icon.tsx      iOS home-screen icon (generated PNG)
+  opengraph-image.tsx Link-preview card for LinkedIn / WhatsApp / X
+  sitemap.ts · robots.ts · manifest.ts
+  not-found.tsx       404 styled as a Flutter route error
 
 components/
   Navbar.tsx          Active-section pill nav · mobile menu
-  Hero.tsx            Parallax + magnetic CTAs + cycling phone mockup
-  About.tsx           Stats credibility row
-  Marquee.tsx         Infinite tech strip
-  Experience.tsx      Vertical timeline
+  Hero.tsx            Intro + Hot Reload playground
+  HotReloadPlayground.tsx  Editable main.dart + live phone preview
+  About.tsx           Summary + key facts
+  Experience.tsx      Roles by date
   AppShowcase.tsx     Sticky scroll showcase (THE centerpiece)
   Projects.tsx        Filterable grid with App Store integration
   AppScreenshots.tsx  Fluid carousel + phone-framed lightbox
-  Skills.tsx          Categorized icon cards
-  Education.tsx       Side-by-side cards
-  Languages.tsx       Accent card
+  Skills.tsx          Skills by category
+  Education.tsx       Degrees and training
+  Languages.tsx       Spoken languages
+  AskAI.tsx           AI assistant chat (streams from /api/chat)
   Footer.tsx          Contact CTA + socials
   SmoothScroll.tsx    Lenis provider
   ScrollProgress.tsx  Top progress bar
-  Magnetic.tsx        Magnetic hover wrapper
+  RouteError.tsx      Flutter-style route error on the 404 page
+  MotionProvider.tsx  Makes Framer Motion respect "reduce motion"
 
 lib/
   app-store.ts        iTunes Lookup + HTML scrape fallback
   portfolio-data.ts   Loads JSON + enriches projects with App Store data
+  site.ts             Site URL, title, description (SEO)
 
 types/portfolio.ts    Domain types
 public/portfolio-data.json    Source of truth for content
@@ -78,8 +87,8 @@ public/portfolio-data.json    Source of truth for content
 ## 🚀 Local Development
 
 ```bash
-git clone https://github.com/Rizk69/shalabby-portfolio.git
-cd shalabby-portfolio
+git clone https://github.com/Rizk69/shalaby-portfolio.git
+cd shalaby-portfolio
 npm install
 npm run dev
 # → http://localhost:3000
@@ -96,6 +105,7 @@ npm run check      # TypeScript check
 Open [`public/portfolio-data.json`](./public/portfolio-data.json) and edit:
 
 - `personalInfo` — name, role, tagline, contacts, languages
+  (the AI assistant answers from this same file, so it stays in sync)
 - `experiences` — job entries with role, company, period, achievements
 - `projects` — name, category, description, technologies, optional `storeLink`
 - `skills` — categorized skill groups
@@ -106,6 +116,19 @@ When a project has a `storeLink` to `apps.apple.com`, the build automatically pu
 ## 🚢 Deploy
 
 Pushes to `main` auto-deploy on Vercel.
+
+### AI assistant setup
+
+The chat needs a Claude API key. In Vercel → Project → Settings → Environment Variables, add:
+
+| Variable | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | A key from [platform.claude.com](https://platform.claude.com) |
+| `ANTHROPIC_MODEL` | Optional. Defaults to `claude-opus-5-5` |
+
+Without the key the site still works; the chat just says the assistant isn't available. Set a monthly spend limit in the Claude Console, since the endpoint is public. The route also caps question length, conversation length and requests per visitor.
+
+For local testing, put the key in `.env.local` (git-ignored).
 
 ```bash
 git push origin main
@@ -124,8 +147,8 @@ git push origin main
 ## 📬 Contact
 
 - **Email** · mrizk5500@icloud.com
-- **Phone** · +20 109 843 4717
-- **Location** · Egypt
+- **Phone** · +966 55 685 0739
+- **Location** · Turaif, Saudi Arabia
 - **LinkedIn** · [mohamed-rizk-shalaby](https://www.linkedin.com/in/mohamed-rizk-shalaby)
 
 ## 📄 License

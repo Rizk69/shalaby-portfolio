@@ -5,13 +5,16 @@ import Lenis from "lenis";
 
 export function SmoothScroll() {
   useEffect(() => {
-    // Skip Lenis on touch devices — native scroll is smoother on mobile
+    // Native scroll on touch devices (smoother there) and for anyone who
+    // asked the OS to reduce motion.
     const isTouch =
-      typeof window !== "undefined" &&
-      (window.matchMedia("(pointer: coarse)").matches ||
-        "ontouchstart" in window);
+      window.matchMedia("(pointer: coarse)").matches ||
+      "ontouchstart" in window;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    if (isTouch) return;
+    if (isTouch || reduceMotion) return;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -19,6 +22,9 @@ export function SmoothScroll() {
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 1.4,
+      // Smooth-scroll in-page links (#projects, #contact…) and stop below
+      // the fixed navbar.
+      anchors: { offset: -88 },
     });
 
     let rafId = 0;

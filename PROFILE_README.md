@@ -17,7 +17,7 @@
 <a href="mailto:mrizk5500@icloud.com"><img alt="Email" src="https://img.shields.io/badge/-mrizk5500%40icloud.com-0ea5e9?style=for-the-badge&logo=gmail&logoColor=white" /></a>
 <a href="https://www.linkedin.com/in/mohamed-rizk-shalaby"><img alt="LinkedIn" src="https://img.shields.io/badge/-LinkedIn-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
 <a href="https://shalabby-portfolio.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/-Portfolio-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
-<img alt="Location" src="https://img.shields.io/badge/-Egypt-22c55e?style=for-the-badge&logo=googlemaps&logoColor=white" />
+<img alt="Location" src="https://img.shields.io/badge/-Saudi_Arabia-22c55e?style=for-the-badge&logo=googlemaps&logoColor=white" />
 
 </div>
 
@@ -30,7 +30,7 @@ final me = Developer(
   name: "Mohamed Rizk Shalaby",
   role: "Flutter Developer",
   yearsExperience: 3,
-  location: "Egypt 🇪🇬",
+  location: "Saudi Arabia 🇸🇦",
   focus: ["E-commerce", "Delivery", "Fintech", "Multi-role systems"],
   shipping: ["Customer apps", "Driver apps", "Vendor apps", "Admin apps"],
   loves: ["Clean Architecture", "GetX", "Bloc", "Cubit", "Great UI/UX"],
