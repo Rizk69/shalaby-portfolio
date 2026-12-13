@@ -3,20 +3,33 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import type { Dict, Locale } from "@/lib/i18n";
 
-const LINKS = [
-  { name: "Ask AI", href: "#ask", id: "ask" },
-  { name: "About", href: "#about", id: "about" },
-  { name: "Experience", href: "#experience", id: "experience" },
-  { name: "Projects", href: "#projects", id: "projects" },
-  { name: "Skills", href: "#skills", id: "skills" },
-  { name: "Education", href: "#education", id: "education" },
-];
+const IDS = ["about", "experience", "projects", "skills", "education"] as const;
 
-export function Navbar() {
+interface NavbarProps {
+  t: Dict["nav"];
+  locale: Locale;
+}
+
+export function Navbar({ t, locale }: NavbarProps) {
+  const LINKS = IDS.map((id) => ({ name: t.links[id], href: `#${id}`, id }));
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("home");
+  // The other language, keeping the reader on the same section.
+  const switchHref = `${locale === "ar" ? "/" : "/ar"}${active !== "home" ? `#${active}` : ""}`;
+  const switchLink = (className: string) => (
+    <a
+      href={switchHref}
+      hrefLang={t.switchLang}
+      lang={t.switchLang}
+      aria-label={t.switchLabel}
+      className={className}
+    >
+      {t.switchTo}
+    </a>
+  );
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -36,7 +49,7 @@ export function Navbar() {
   }, [open]);
 
   useEffect(() => {
-    const ids = ["home", ...LINKS.map((l) => l.id), "contact"];
+    const ids = ["home", ...IDS, "contact"];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -69,15 +82,15 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
         <a
           href="#home"
-          aria-label="Mohamed — back to top"
+          aria-label={t.logoLabel}
           className="text-xl font-semibold tracking-tighter text-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
         >
-          <span>Mohamed</span>
+          <span>{t.logo}</span>
           <span className="text-primary">.</span>
         </a>
 
         <nav
-          aria-label="Main"
+          aria-label={t.main}
           className="hidden md:flex items-center gap-1 bg-secondary/30 border border-border backdrop-blur-md rounded-full p-1">
           {LINKS.map((link) => {
             const isActive = active === link.id;
@@ -105,34 +118,44 @@ export function Navbar() {
           })}
         </nav>
 
-        <a
-          href="#contact"
-          className="hidden md:inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-        >
-          Hire me
-        </a>
-
-        <button
-          type="button"
-          className="md:hidden p-2.5 rounded-lg text-foreground border border-border bg-secondary/60"
-          onClick={() => setOpen((s) => !s)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-        >
-          {open ? (
-            <X className="w-5 h-5" aria-hidden />
-          ) : (
-            <Menu className="w-5 h-5" aria-hidden />
+        <div className="hidden md:flex items-center gap-2">
+          {switchLink(
+            "px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
           )}
-        </button>
+          <a
+            href="#contact"
+            className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            {t.hire}
+          </a>
+        </div>
+
+        <div className="md:hidden flex items-center gap-2">
+          {switchLink(
+            "px-3 py-2 rounded-lg text-sm font-medium text-foreground border border-border bg-secondary/60"
+          )}
+          <button
+            type="button"
+            className="p-2.5 rounded-lg text-foreground border border-border bg-secondary/60"
+            onClick={() => setOpen((s) => !s)}
+            aria-label={open ? t.closeMenu : t.openMenu}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? (
+              <X className="w-5 h-5" aria-hidden />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden />
+            )}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
         {open && (
           <motion.nav
             id="mobile-menu"
-            aria-label="Mobile"
+            aria-label={t.mobile}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -158,7 +181,7 @@ export function Navbar() {
                 onClick={() => setOpen(false)}
                 className="mt-2 inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
               >
-                Hire me
+                {t.hire}
               </a>
             </div>
           </motion.nav>

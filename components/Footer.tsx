@@ -1,20 +1,21 @@
 import { Github, Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import type { PersonalInfo } from "@/types/portfolio";
+import type { Dict } from "@/lib/i18n";
 
 interface FooterProps {
   data: PersonalInfo;
+  t: Dict["footer"];
 }
 
-export function Footer({ data }: FooterProps) {
+export function Footer({ data, t }: FooterProps) {
   return (
     <footer id="contact" className="relative z-10 border-t border-border pt-20 md:pt-28 pb-10">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <h2 className="text-4xl md:text-6xl font-medium tracking-[-0.04em] leading-[1.02] mb-4">
-          Have an app in mind?
+          {t.title}
         </h2>
         <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl mb-10">
-          I&apos;m open to freelance projects and full-time roles. Tell me what
-          you&apos;re building.
+          {t.body}
         </p>
 
         {/* The email address itself is the call to action */}
@@ -25,7 +26,7 @@ export function Footer({ data }: FooterProps) {
           {data.email}
           <span
             aria-hidden
-            className="block h-[3px] mt-3 w-full origin-left scale-x-[0.15] bg-primary transition-transform duration-500 group-hover:scale-x-100"
+            className="block h-[3px] mt-3 w-full origin-left rtl:origin-right scale-x-[0.15] bg-primary transition-transform duration-500 group-hover:scale-x-100"
           />
         </a>
 
@@ -35,7 +36,7 @@ export function Footer({ data }: FooterProps) {
             className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
           >
             <Phone className="w-4 h-4" aria-hidden />
-            {data.phone}
+            <span dir="ltr">{data.phone}</span>
           </a>
           <span className="inline-flex items-center gap-2">
             <MapPin className="w-4 h-4" aria-hidden />
@@ -74,7 +75,7 @@ export function Footer({ data }: FooterProps) {
             <a
               href={`mailto:${data.email}`}
               className="p-2.5 rounded-lg hover:text-foreground hover:bg-white/5 transition-colors"
-              aria-label="Email"
+              aria-label={t.email}
             >
               <Mail className="w-5 h-5" />
             </a>

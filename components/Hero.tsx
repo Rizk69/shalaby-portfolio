@@ -1,18 +1,21 @@
 import { Github, Linkedin, Phone, Download } from "lucide-react";
 import type { PersonalInfo } from "@/types/portfolio";
+import { fill, yearsText, type Dict, type Locale } from "@/lib/i18n";
 
 interface HeroProps {
   data: PersonalInfo;
   /** Whole years since the first role; null falls back to 3. */
   years?: number | null;
+  locale: Locale;
+  t: Dict["hero"];
 }
 
 /**
- * Full-screen opening: large, quiet type at the bottom left, with the page's
- * fibre sculpture (FibreStage) blooming behind it on the right (above it
+ * Full-screen opening: large, quiet type at the bottom start, with the
+ * portrait and fibre halo (FibreStage) behind it at the end side (above it
  * on smaller screens, which is what the top padding makes room for).
  */
-export function Hero({ data, years }: HeroProps) {
+export function Hero({ data, years, locale, t }: HeroProps) {
   return (
     <section
       id="home"
@@ -22,8 +25,9 @@ export function Hero({ data, years }: HeroProps) {
         <p className="flex items-center gap-2.5 text-[15px] text-muted-foreground mb-6 animate-fade-up">
           <span className="h-2 w-2 rounded-full bg-teal" aria-hidden />
           <span>
-            <span className="text-foreground font-medium">{data.name}</span>,{" "}
-            {data.role} in {data.location}
+            <span className="text-foreground font-medium">{data.name}</span>
+            {t.sep}
+            {fill(t.intro, { role: data.role, location: data.location })}
           </span>
         </p>
 
@@ -39,9 +43,7 @@ export function Hero({ data, years }: HeroProps) {
           style={{ animationDelay: "160ms" }}
         >
           <p className="max-w-md text-base md:text-lg text-muted-foreground leading-relaxed">
-            {years ?? 3}+ years shipping cross-platform apps to Google Play and
-            the App Store, from e-commerce and delivery to fintech. Available
-            for new work.
+            {fill(t.body, { years: yearsText(locale, years ?? null) })}
           </p>
 
           <div className="flex flex-col items-start lg:items-end gap-4">
@@ -50,16 +52,16 @@ export function Hero({ data, years }: HeroProps) {
                 href="#showcase"
                 className="px-5 sm:px-6 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
               >
-                See my shipped apps
+                {t.seeApps}
               </a>
               <a
                 href={`mailto:${data.email}`}
                 className="px-5 sm:px-6 py-3.5 rounded-full border border-border text-foreground font-medium hover:border-primary/60 transition-colors"
               >
-                Email me
+                {t.email}
               </a>
             </div>
-            <div className="flex flex-wrap items-center gap-0.5 sm:gap-1 text-muted-foreground -ml-2 lg:ml-0 lg:-mr-2.5">
+            <div className="flex flex-wrap items-center gap-0.5 sm:gap-1 text-muted-foreground -ms-2 lg:ms-0 lg:-me-2.5">
               {data.resumeUrl && (
                 <a
                   href={data.resumeUrl}
@@ -68,7 +70,7 @@ export function Hero({ data, years }: HeroProps) {
                   className="px-2 sm:px-2.5 py-2 rounded-lg inline-flex items-center gap-2 text-sm hover:text-foreground transition-colors"
                 >
                   <Download className="w-4 h-4" aria-hidden />
-                  Resume
+                  {t.resume}
                 </a>
               )}
               <a
@@ -76,7 +78,7 @@ export function Hero({ data, years }: HeroProps) {
                 className="px-2 sm:px-2.5 py-2 rounded-lg inline-flex items-center gap-2 text-sm hover:text-foreground transition-colors"
               >
                 <Phone className="w-4 h-4" aria-hidden />
-                {data.phone}
+                <span dir="ltr">{data.phone}</span>
               </a>
               {data.github && (
                 <a

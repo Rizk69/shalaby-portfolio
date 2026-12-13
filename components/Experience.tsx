@@ -1,17 +1,19 @@
 import type { Experience as ExperienceType } from "@/types/portfolio";
 import { SectionHeading } from "./SectionHeading";
+import type { Dict } from "@/lib/i18n";
 
 interface ExperienceProps {
   data: ExperienceType[];
+  t: Dict["experience"];
 }
 
-export function Experience({ data }: ExperienceProps) {
+export function Experience({ data, t }: ExperienceProps) {
   if (!data?.length) return null;
 
   return (
     <section id="experience" className="py-20 md:py-28 border-t border-border">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <SectionHeading title="Experience" />
+        <SectionHeading title={t.title} />
 
         <ol className="border-b border-border">
           {data.map((job) => (
@@ -28,7 +30,9 @@ export function Experience({ data }: ExperienceProps) {
 
               <div className="md:col-span-9 max-w-3xl">
                 <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] leading-snug">
-                  {job.role}, {job.company}
+                  {job.role}
+                  {t.sep}
+                  {job.company}
                 </h3>
                 {job.location && (
                   <p className="text-muted-foreground mt-1">{job.location}</p>

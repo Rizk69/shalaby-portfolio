@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Experience, PortfolioData, Project } from "@/types/portfolio";
 import { fetchAppStoreMeta } from "@/lib/app-store";
+import type { Locale } from "@/lib/i18n";
 
 const MONTHS = [
   "jan", "feb", "mar", "apr", "may", "jun",
@@ -27,12 +28,43 @@ export function yearsSinceEarliestRole(experiences: Experience[]): number | null
   return Math.max(1, Math.floor(ms / (365.25 * 24 * 60 * 60 * 1000)));
 }
 
-export async function getPortfolioData() {
-  const file = await readFile(
-    path.join(process.cwd(), "public", "portfolio-data.json"),
-    "utf-8"
-  );
-  const data = JSON.parse(file) as PortfolioData;
+type WithId = { id: number };
+
+/** Overlays translated fields onto the English entries with the same id. */
+function overlay<T extends WithId>(base: T[], tr: Partial<T>[] | undefined): T[] {
+  if (!tr) return base;
+  return base.map((item) => {
+    const t = tr.find((x) => x.id === item.id);
+    return t ? { ...item, ...t } : item;
+  });
+}
+
+async function readJson<T>(name: string): Promise<T | null> {
+  try {
+    return JSON.parse(await readFile(path.join(process.cwd(), "public", name), "utf-8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The portfolio content in one language. English (portfolio-data.json) is the
+ * source of truth: links, contacts and technologies come from it, and
+ * portfolio-data.ar.json only supplies Arabic text for the same ids.
+ */
+export async function getPortfolioData(locale: Locale = "en") {
+  const en = await readJson<PortfolioData>("portfolio-data.json");
+  if (!en) throw new Error("public/portfolio-data.json is missing or invalid");
+  const ar = locale === "ar" ? await readJson<Partial<Record<keyof PortfolioData, WithId[]>>>("portfolio-data.ar.json") : null;
+  const data: PortfolioData = ar
+    ? {
+        personalInfo: overlay(en.personalInfo, ar.personalInfo as PortfolioData["personalInfo"]),
+        experiences: overlay(en.experiences, ar.experiences as PortfolioData["experiences"]),
+        education: overlay(en.education, ar.education as PortfolioData["education"]),
+        projects: overlay(en.projects, ar.projects as PortfolioData["projects"]),
+        skills: overlay(en.skills, ar.skills as PortfolioData["skills"]),
+      }
+    : en;
 
   const projects: Project[] = await Promise.all(
     (data.projects ?? []).map(async (project) => {
@@ -56,7 +88,8 @@ export async function getPortfolioData() {
 
   return {
     personalInfo: data.personalInfo[0] ?? null,
-    yearsOfExperience: yearsSinceEarliestRole(data.experiences ?? []),
+    // Read from the English periods ("Jan 2023 – Jan 2024").
+    yearsOfExperience: yearsSinceEarliestRole(en.experiences ?? []),
     experiences: data.experiences ?? [],
     education: data.education ?? [],
     projects,

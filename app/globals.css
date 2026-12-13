@@ -54,7 +54,7 @@
   }
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary-foreground;
-    font-family: var(--font-sans), system-ui, sans-serif;
+    font-family: var(--font-sans), var(--font-arabic), system-ui, sans-serif;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
@@ -97,27 +97,22 @@
   }
 }
 
-/* Respect the OS "reduce motion" setting: entrance animations finish
-   instantly, looping decorations stop. */
-/* AI core mark (chat bubbles) */
-.core-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: core-spin 2.4s linear infinite;
+/* Arabic: letter-spacing pulls joined letters apart, and its tall letters
+   and dots need more line height than the tight Latin display settings. */
+:lang(ar),
+:lang(ar) * {
+  letter-spacing: 0 !important;
 }
-.core-talk {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: core-talk 0.45s ease-in-out infinite alternate;
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.3 !important;
 }
-@keyframes core-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes core-talk {
-  from { transform: scale(0.88); }
-  to { transform: scale(1.06); }
+:lang(ar) p,
+:lang(ar) li {
+  line-height: 1.85;
 }
 
+/* Respect the OS "reduce motion" setting: entrance animations finish
+   instantly, looping decorations stop. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

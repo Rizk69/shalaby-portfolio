@@ -12,9 +12,13 @@ import {
 import type { Project } from "@/types/portfolio";
 import { SectionHeading } from "./SectionHeading";
 import { AppScreenshots } from "./AppScreenshots";
+import { fill, type Dict, type Locale } from "@/lib/i18n";
 
 interface ProjectsProps {
   data: Project[];
+  locale: Locale;
+  t: Dict["projects"];
+  shots: Dict["shots"];
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -23,40 +27,42 @@ const CATEGORY_COLORS: Record<string, string> = {
   Fintech: "from-violet-500 to-fuchsia-400",
   Productivity: "from-amber-400 to-orange-500",
   Enterprise: "from-rose-400 to-pink-500",
+  "تجارة إلكترونية": "from-blue-500 to-cyan-400",
+  توصيل: "from-teal-400 to-emerald-500",
+  "تقنية مالية": "from-violet-500 to-fuchsia-400",
+  إنتاجية: "from-amber-400 to-orange-500",
+  مؤسسات: "from-rose-400 to-pink-500",
 };
 
-export function Projects({ data }: ProjectsProps) {
+export function Projects({ data, locale, t, shots }: ProjectsProps) {
   const categories = useMemo(() => {
     const set = new Set<string>();
     data.forEach((p) => set.add(p.category));
-    return ["All", ...Array.from(set)];
+    return Array.from(set);
   }, [data]);
 
-  const [active, setActive] = useState("All");
-  const filtered =
-    active === "All" ? data : data.filter((p) => p.category === active);
+  // null = all categories
+  const [active, setActive] = useState<string | null>(null);
+  const filtered = active === null ? data : data.filter((p) => p.category === active);
 
   if (!data?.length) return null;
 
   return (
     <section id="projects" className="py-20 md:py-28 border-t border-border relative">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <SectionHeading
-          title="Featured Projects"
-          subtitle="A selection of mobile apps I've built and shipped to production."
-        />
+        <SectionHeading title={t.title} subtitle={t.subtitle} />
 
         {/* Filters */}
         <div
           role="group"
-          aria-label="Filter projects by category"
+          aria-label={t.filter}
           className="flex flex-wrap gap-2 mb-10"
         >
-          {categories.map((cat) => {
+          {[null, ...categories].map((cat) => {
             const isActive = active === cat;
             return (
               <button
-                key={cat}
+                key={cat ?? "all"}
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActive(cat)}
@@ -66,7 +72,7 @@ export function Projects({ data }: ProjectsProps) {
                     : "bg-secondary/40 text-muted-foreground border-border hover:text-foreground hover:border-white/20"
                 }`}
               >
-                {cat}
+                {cat ?? t.all}
               </button>
             );
           })}
@@ -75,7 +81,14 @@ export function Projects({ data }: ProjectsProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
           <AnimatePresence mode="popLayout">
             {filtered.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} />
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                locale={locale}
+                t={t}
+                shots={shots}
+              />
             ))}
           </AnimatePresence>
         </div>
@@ -84,7 +97,19 @@ export function Projects({ data }: ProjectsProps) {
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({
+  project,
+  index,
+  locale,
+  t,
+  shots,
+}: {
+  project: Project;
+  index: number;
+  locale: Locale;
+  t: Dict["projects"];
+  shots: Dict["shots"];
+}) {
   const gradient =
     CATEGORY_COLORS[project.category] ?? "from-primary to-teal-400";
   const icon = project.appStore?.icon;
@@ -107,7 +132,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={icon}
-            alt={`${project.name} icon`}
+            alt={fill(t.icon, { name: project.name })}
             className="w-14 h-14 rounded-2xl border border-white/10"
             loading="lazy"
           />
@@ -126,7 +151,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-primary transition-colors"
-              aria-label="GitHub Repository"
+              aria-label={t.github}
             >
               <Github className="w-5 h-5" />
             </a>
@@ -137,7 +162,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-primary transition-colors"
-              aria-label="App Store Link"
+              aria-label={t.storeLink}
             >
               <ExternalLink className="w-5 h-5" />
             </a>
@@ -155,22 +180,22 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             <Star className="w-3 h-3 fill-amber-300" />
             {rating.toFixed(1)}
             {ratingCount !== null && ratingCount !== undefined && (
-              <span className="text-amber-300/70 ml-0.5">
-                ({ratingCount.toLocaleString()})
+              <span className="text-amber-300/70 ms-0.5">
+                ({ratingCount.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")})
               </span>
             )}
           </span>
         )}
         {project.appStore && (
           <span className="text-[11px] font-medium text-muted-foreground bg-secondary/60 border border-border px-2.5 py-0.5 rounded-full">
-            Live on App Store
+            {t.live}
           </span>
         )}
       </div>
 
       <h3 className="text-xl font-semibold mb-1 group-hover:text-primary transition-colors inline-flex items-center gap-1">
         {project.name}
-        <ArrowUpRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+        <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100 opacity-0 -translate-x-1 rtl:translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
       </h3>
       {project.tagline && (
         <div className="text-sm text-muted-foreground/80 mb-4">
@@ -213,6 +238,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <AppScreenshots
           appName={project.name}
           screenshots={project.appStore.screenshots}
+          locale={locale}
+          t={shots}
         />
       )}
 
@@ -223,8 +250,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           rel="noopener noreferrer"
           className="mt-4 inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-primary-foreground transition-all text-sm font-medium"
         >
-          View on App Store
-          <ArrowUpRight className="w-4 h-4" />
+          {shots.viewOnStore}
+          <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
         </a>
       )}
     </motion.article>

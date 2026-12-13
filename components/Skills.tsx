@@ -1,20 +1,19 @@
 import type { Skill } from "@/types/portfolio";
 import { SectionHeading } from "./SectionHeading";
+import type { Dict } from "@/lib/i18n";
 
 interface SkillsProps {
   data: Skill[];
+  t: Dict["skills"];
 }
 
-export function Skills({ data }: SkillsProps) {
+export function Skills({ data, t }: SkillsProps) {
   if (!data?.length) return null;
 
   return (
     <section id="skills" className="py-20 md:py-28 border-t border-border">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <SectionHeading
-          title="Skills & tools"
-          subtitle="What I reach for when building a mobile app."
-        />
+        <SectionHeading title={t.title} subtitle={t.subtitle} />
 
         <dl className="border-b border-border">
           {data.map((category) => (

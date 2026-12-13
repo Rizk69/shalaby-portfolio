@@ -14,6 +14,7 @@ import {
   Sun,
   Smartphone,
 } from "lucide-react";
+import { fill, type Dict, type Locale } from "@/lib/i18n";
 
 export interface PlaygroundApp {
   name: string;
@@ -23,6 +24,8 @@ export interface PlaygroundApp {
 }
 
 interface PlaygroundProps {
+  t: Dict["playground"];
+  locale: Locale;
   name: string;
   role: string;
   location: string;
@@ -69,6 +72,8 @@ type AppLayout = "list" | "grid";
  * Flutter developers work every day.
  */
 export function HotReloadPlayground({
+  t: copy,
+  locale,
   name,
   role,
   location,
@@ -81,9 +86,8 @@ export function HotReloadPlayground({
   const [debugPaint, setDebugPaint] = useState(false);
 
   const [reloads, setReloads] = useState(0);
-  const [consoleLine, setConsoleLine] = useState<string>(
-    "Tap a value, or press r, to hot reload."
-  );
+  const [consoleLine, setConsoleLine] = useState<string>(copy.hint);
+  const rtl = locale === "ar";
   const [changedLine, setChangedLine] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -143,9 +147,13 @@ export function HotReloadPlayground({
       {/* ------------------------------------------------------------ */}
       {/* Editor                                                       */}
       {/* ------------------------------------------------------------ */}
+      {/* Code reads left to right in every language. */}
       <div
+        dir="ltr"
         onKeyDown={onEditorKey}
-        className="w-full md:flex-1 min-w-0 rounded-2xl border border-border bg-[#081a31] font-mono text-[11.5px] sm:text-[12.5px] leading-[1.75] text-foreground/90 md:-mr-10 md:pr-10"
+        className={`w-full md:flex-1 min-w-0 rounded-2xl border border-border bg-[#081a31] font-mono text-[11.5px] sm:text-[12.5px] leading-[1.75] text-foreground/90 ${
+          rtl ? "md:-ml-10 md:pl-10" : "md:-mr-10 md:pr-10"
+        }`}
       >
         {/* Tab bar */}
         <div className="flex items-center justify-between border-b border-border pl-4 pr-2 py-1.5">
@@ -177,7 +185,8 @@ export function HotReloadPlayground({
           <ol className="min-w-max pr-4 [counter-reset:line]">
             <Line>
               <span className="text-muted-foreground/80 italic">
-                {"// Tap a value to hot reload the app."}
+                {"// "}
+                <bdi>{copy.comment}</bdi>
               </span>
             </Line>
             <Line>
@@ -187,16 +196,16 @@ export function HotReloadPlayground({
               <C>Portfolio</C>(
             </Line>
             <Line indent={2}>
-              <P>developer</P>: <S>&apos;{name}&apos;</S>,
+              <P>developer</P>: <S>&apos;<bdi>{name}</bdi>&apos;</S>,
             </Line>
             <Line indent={2}>
-              <P>role</P>: <S>&apos;{role}&apos;</S>,
+              <P>role</P>: <S>&apos;<bdi>{role}</bdi>&apos;</S>,
             </Line>
             <Line indent={2} active={changedLine === "accent"}>
               <P>accent</P>:{" "}
               <Value
                 onClick={cycleAccent}
-                label={`Accent colour is ${accent.dart}. Change it`}
+                label={fill(copy.accentLabel, { value: accent.dart })}
               >
                 <C>Colors</C>.{accent.dart}
                 <span
@@ -211,9 +220,10 @@ export function HotReloadPlayground({
               <P>brightness</P>:{" "}
               <Value
                 onClick={toggleBrightness}
-                label={`Brightness is ${brightness}. Switch to ${
-                  brightness === "dark" ? "light" : "dark"
-                }`}
+                label={fill(copy.brightnessLabel, {
+                  value: brightness,
+                  next: brightness === "dark" ? "light" : "dark",
+                })}
               >
                 <C>Brightness</C>.{brightness}
               </Value>
@@ -223,9 +233,10 @@ export function HotReloadPlayground({
               <P>layout</P>:{" "}
               <Value
                 onClick={toggleLayout}
-                label={`Layout is ${layout}. Switch to ${
-                  layout === "list" ? "grid" : "list"
-                }`}
+                label={fill(copy.layoutLabel, {
+                  value: layout,
+                  next: layout === "list" ? "grid" : "list",
+                })}
               >
                 <C>AppLayout</C>.{layout}
               </Value>
@@ -235,9 +246,10 @@ export function HotReloadPlayground({
               <P>debugPaint</P>:{" "}
               <Value
                 onClick={toggleDebug}
-                label={`Debug paint is ${debugPaint ? "on" : "off"}. Turn it ${
-                  debugPaint ? "off" : "on"
-                }`}
+                label={fill(copy.debugLabel, {
+                  value: debugPaint ? copy.on : copy.off,
+                  next: debugPaint ? copy.off : copy.on,
+                })}
               >
                 <K>{debugPaint ? "true" : "false"}</K>
               </Value>
@@ -263,7 +275,9 @@ export function HotReloadPlayground({
           aria-live="polite"
         >
           <span className="text-teal shrink-0">$ flutter run</span>
-          <span className="min-w-0">{consoleLine}</span>
+          <span className="min-w-0" dir="auto">
+            {consoleLine}
+          </span>
         </div>
       </div>
 
@@ -274,7 +288,7 @@ export function HotReloadPlayground({
         <div className="relative w-[248px] sm:w-[264px] aspect-[9/19] rounded-[2.6rem] bg-[#0b0d12] p-[9px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/10">
           <div
             role="group"
-            aria-label={`Live preview of ${firstName}'s portfolio app`}
+            aria-label={fill(copy.previewLabel, { name: firstName })}
             data-debug-paint={debugPaint}
             className="relative h-full w-full overflow-hidden rounded-[2.05rem] transition-colors duration-300"
             style={{ background: t.bg, color: t.text }}
@@ -282,7 +296,10 @@ export function HotReloadPlayground({
             {/* Flutter's debug banner */}
             <div
               aria-hidden
-              className="absolute top-[14px] -right-[26px] z-30 w-[96px] rotate-45 py-[2px] text-center text-[8px] font-bold tracking-[0.08em] text-white shadow"
+              // Flutter puts the banner at the top end: top left in RTL apps.
+              className={`absolute top-[14px] z-30 w-[96px] py-[2px] ${
+                rtl ? "-left-[26px] -rotate-45" : "-right-[26px] rotate-45"
+              } text-center text-[8px] font-bold tracking-[0.08em] text-white shadow`}
               style={{ background: "rgba(183, 28, 28, 0.85)" }}
             >
               DEBUG
@@ -311,7 +328,7 @@ export function HotReloadPlayground({
 
               {/* App bar */}
               <div className="dp dp-pad flex items-center justify-between px-4 py-2">
-                <span className="text-[15px] font-semibold">Portfolio</span>
+                <span className="text-[15px] font-semibold">{copy.appTitle}</span>
                 <span
                   className="dp grid place-items-center w-7 h-7 rounded-full"
                   style={{ background: t.surface2 }}
@@ -357,7 +374,7 @@ export function HotReloadPlayground({
                     className="dp block w-full rounded-full py-2 text-center text-[12px] font-semibold transition-colors duration-300"
                     style={{ background: accent.hex, color: accent.on }}
                   >
-                    Hire me
+                    {copy.hire}
                   </a>
                 </div>
 
@@ -366,7 +383,7 @@ export function HotReloadPlayground({
                   className="dp px-1 pb-2 text-[11px] font-semibold"
                   style={{ color: t.sub }}
                 >
-                  Shipped apps
+                  {copy.shippedApps}
                 </div>
 
                 {layout === "list" ? (
@@ -381,7 +398,7 @@ export function HotReloadPlayground({
                           borderTop: i ? `1px solid ${t.line}` : undefined,
                         }}
                       >
-                        <AppLink app={app}>
+                        <AppLink app={app} label={fill(copy.onStore, { name: app.name })}>
                           <div className="dp dp-pad flex items-center gap-3 px-3 py-2.5">
                             <AppIcon app={app} accent={accent.hex} size={34} />
                             <div className="dp min-w-0 flex-1">
@@ -396,7 +413,7 @@ export function HotReloadPlayground({
                               </div>
                             </div>
                             <ChevronRight
-                              className="w-3.5 h-3.5 shrink-0"
+                              className="w-3.5 h-3.5 shrink-0 rtl:-scale-x-100"
                               style={{ color: t.sub }}
                               aria-hidden
                             />
@@ -409,7 +426,7 @@ export function HotReloadPlayground({
                   <ul className="dp grid grid-cols-3 gap-2">
                     {apps.map((app) => (
                       <li key={app.name}>
-                        <AppLink app={app}>
+                        <AppLink app={app} label={fill(copy.onStore, { name: app.name })}>
                           <div
                             className="dp dp-pad flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3"
                             style={{ background: t.surface }}
@@ -433,7 +450,7 @@ export function HotReloadPlayground({
                       className="dp px-1 pb-2 text-[11px] font-semibold"
                       style={{ color: t.sub }}
                     >
-                      Stack
+                      {copy.stack}
                     </div>
                     <div className="dp flex flex-wrap gap-1.5">
                       {STACK.map((chip) => (
@@ -459,11 +476,7 @@ export function HotReloadPlayground({
                 style={{ background: t.surface }}
                 aria-hidden
               >
-                {[
-                  { icon: Home, label: "Home" },
-                  { icon: LayoutGrid, label: "Apps" },
-                  { icon: Mail, label: "Contact" },
-                ].map(({ icon: Icon, label }, i) => (
+                {[Home, LayoutGrid, Mail].map((Icon, i) => ({ icon: Icon, label: copy.tabs[i] })).map(({ icon: Icon, label }, i) => (
                   <div
                     key={label}
                     className="dp flex flex-col items-center gap-1"
@@ -564,9 +577,11 @@ const S = ({ children }: { children: React.ReactNode }) => (
 
 function AppLink({
   app,
+  label,
   children,
 }: {
   app: PlaygroundApp;
+  label: string;
   children: React.ReactNode;
 }) {
   if (!app.url) return <>{children}</>;
@@ -575,7 +590,7 @@ function AppLink({
       href={app.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${app.name} on the App Store`}
+      aria-label={label}
       className="block hover:opacity-80 transition-opacity"
     >
       {children}

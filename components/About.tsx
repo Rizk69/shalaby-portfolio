@@ -1,13 +1,17 @@
+import { yearsText, type Dict, type Locale } from "@/lib/i18n";
+
 interface AboutProps {
   years: number | null;
+  locale: Locale;
+  t: Dict["about"];
 }
 
-export function About({ years }: AboutProps) {
+export function About({ years, locale, t }: AboutProps) {
   const facts = [
-    { term: "Experience", value: `${years ?? 3}+ years` },
-    { term: "Apps shipped", value: "10+ Flutter apps" },
-    { term: "Roles built", value: "Customer, driver, vendor, admin" },
-    { term: "Platforms", value: "iOS and Android" },
+    { term: t.experience, value: yearsText(locale, years) },
+    { term: t.shipped, value: t.shippedValue },
+    { term: t.roles, value: t.rolesValue },
+    { term: t.platforms, value: t.platformsValue },
   ];
 
   return (
@@ -15,13 +19,10 @@ export function About({ years }: AboutProps) {
       <div className="max-w-7xl mx-auto px-6 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-16">
         <div className="lg:col-span-7">
           <h2 className="text-4xl md:text-6xl font-medium tracking-[-0.04em] leading-[1.02] mb-6">
-            Clean architecture underneath, polished UX on top.
+            {t.title}
           </h2>
           <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-[38rem]">
-            I specialize in Flutter, building cross-platform apps for
-            e-commerce, delivery and fintech. From single-screen utilities to
-            multi-role platforms with separate customer, driver and vendor
-            apps, I write code that stays maintainable as the product grows.
+            {t.body}
           </p>
         </div>
 
@@ -32,7 +33,7 @@ export function About({ years }: AboutProps) {
               className="flex items-baseline justify-between gap-6 py-4"
             >
               <dt className="text-sm text-muted-foreground">{f.term}</dt>
-              <dd className="text-right text-base md:text-lg font-semibold text-foreground">
+              <dd className="text-end text-base md:text-lg font-semibold text-foreground">
                 {f.value}
               </dd>
             </div>

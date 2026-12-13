@@ -12,10 +12,15 @@ import {
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowUpRight, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Project } from "@/types/portfolio";
+import { fill, type Dict, type Locale } from "@/lib/i18n";
+
+type ShowcaseText = Dict["showcase"] & Dict["shots"];
 
 interface AppShowcaseProps {
   projects: Project[];
   screenshotsPerApp?: number;
+  locale: Locale;
+  t: ShowcaseText;
 }
 
 interface ShowcaseSlide {
@@ -28,6 +33,8 @@ interface ShowcaseSlide {
 export function AppShowcase({
   projects,
   screenshotsPerApp = 2,
+  locale,
+  t,
 }: AppShowcaseProps) {
   const slides = useMemo<ShowcaseSlide[]>(() => {
     const list: ShowcaseSlide[] = [];
@@ -52,12 +59,12 @@ export function AppShowcase({
     <section id="showcase" className="border-t border-border">
       {/* Mobile: swipeable carousel (fluid, finger-friendly) */}
       <div className="lg:hidden">
-        <MobileShowcase projects={projects} />
+        <MobileShowcase projects={projects} locale={locale} t={t} />
       </div>
 
       {/* Desktop: sticky scroll showcase */}
       <div className="hidden lg:block">
-        <DesktopShowcase slides={slides} />
+        <DesktopShowcase slides={slides} t={t} />
       </div>
     </section>
   );
@@ -67,11 +74,20 @@ export function AppShowcase({
 /* MOBILE                                                       */
 /* ============================================================ */
 
-function MobileShowcase({ projects }: { projects: Project[] }) {
+function MobileShowcase({
+  projects,
+  locale,
+  t,
+}: {
+  projects: Project[];
+  locale: Locale;
+  t: ShowcaseText;
+}) {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
     align: "center",
     containScroll: "trimSnaps",
+    direction: locale === "ar" ? "rtl" : "ltr",
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -89,12 +105,8 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
     <div className="relative py-16 overflow-hidden">
       {/* Eyebrow */}
       <div className="text-center mb-8 px-6">
-        <h2 className="text-2xl font-semibold leading-tight">
-          Apps shipped to production
-        </h2>
-        <p className="text-sm text-muted-foreground mt-2">
-          Swipe to explore live App Store releases
-        </p>
+        <h2 className="text-2xl font-semibold leading-tight">{t.title}</h2>
+        <p className="text-sm text-muted-foreground mt-2">{t.swipe}</p>
       </div>
 
       {/* Carousel */}
@@ -103,9 +115,9 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
           {projects.map((project) => (
             <div
               key={project.id}
-              className="flex-[0_0_88%] min-w-0 px-2 first:pl-6 last:pr-6"
+              className="flex-[0_0_88%] min-w-0 px-2 first:ps-6 last:pe-6"
             >
-              <MobileShowcaseCard project={project} />
+              <MobileShowcaseCard project={project} t={t} />
             </div>
           ))}
         </div>
@@ -118,9 +130,9 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
           onClick={() => emblaApi?.scrollPrev()}
           disabled={selectedIndex === 0}
           className="p-2 rounded-full bg-secondary/60 border border-border text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-          aria-label="Previous"
+          aria-label={t.prev}
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" />
         </button>
 
         <div className="flex items-center gap-1.5">
@@ -134,7 +146,7 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
                   ? "w-6 bg-primary"
                   : "w-1.5 bg-white/20"
               }`}
-              aria-label={`Go to ${i + 1}`}
+              aria-label={fill(t.goToApp, { n: i + 1 })}
             />
           ))}
         </div>
@@ -144,16 +156,16 @@ function MobileShowcase({ projects }: { projects: Project[] }) {
           onClick={() => emblaApi?.scrollNext()}
           disabled={selectedIndex === projects.length - 1}
           className="p-2 rounded-full bg-secondary/60 border border-border text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
-          aria-label="Next"
+          aria-label={t.next}
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
         </button>
       </div>
     </div>
   );
 }
 
-function MobileShowcaseCard({ project }: { project: Project }) {
+function MobileShowcaseCard({ project, t }: { project: Project; t: ShowcaseText }) {
   const firstScreenshot = project.appStore?.screenshots?.[0];
 
   return (
@@ -196,7 +208,7 @@ function MobileShowcaseCard({ project }: { project: Project }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={firstScreenshot}
-                alt={`${project.name} screenshot`}
+                alt={fill(t.alt, { name: project.name, n: 1 })}
                 className="w-full h-full object-cover"
                 draggable={false}
               />
@@ -236,8 +248,8 @@ function MobileShowcaseCard({ project }: { project: Project }) {
           rel="noopener noreferrer"
           className="mt-auto inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-primary text-primary-foreground font-medium text-sm"
         >
-          View on App Store
-          <ArrowUpRight className="w-4 h-4" />
+          {t.viewOnStore}
+          <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
         </a>
       )}
     </div>
@@ -248,7 +260,7 @@ function MobileShowcaseCard({ project }: { project: Project }) {
 /* DESKTOP — sticky scroll showcase                             */
 /* ============================================================ */
 
-function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
+function DesktopShowcase({ slides, t }: { slides: ShowcaseSlide[]; t: ShowcaseText }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -286,9 +298,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
         {/* Heading sits in the flow, below the fixed navbar, so it can never
             be covered by the navbar or the phone on shorter screens. */}
         <div className="relative z-10 shrink-0 pt-24 text-center">
-          <h2 className="text-3xl font-medium tracking-[-0.03em] mt-2">
-            Apps shipped to production
-          </h2>
+          <h2 className="text-3xl font-medium tracking-[-0.03em] mt-2">{t.title}</h2>
         </div>
 
         <div
@@ -390,8 +400,8 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all"
                   >
-                    View on App Store
-                    <ArrowUpRight className="w-4 h-4" />
+                    {t.viewOnStore}
+                    <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
                   </a>
                 )}
               </motion.div>
@@ -425,9 +435,10 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={current.screenshot}
-                        alt={`${currentProject.name} screenshot ${
-                          current.withinAppIndex + 1
-                        }`}
+                        alt={fill(t.alt, {
+                          name: currentProject.name,
+                          n: current.withinAppIndex + 1,
+                        })}
                         className="w-full h-full object-cover"
                         draggable={false}
                       />
@@ -451,7 +462,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
                 )}
               </div>
 
-              <div className="absolute -right-12 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-2 text-xs text-muted-foreground tabular-nums">
+              <div className="absolute -end-12 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-2 text-xs text-muted-foreground tabular-nums">
                 <span className="text-foreground font-semibold text-base">
                   {String(activeIndex + 1).padStart(2, "0")}
                 </span>
@@ -466,7 +477,7 @@ function DesktopShowcase({ slides }: { slides: ShowcaseSlide[] }) {
           className="relative shrink-0 pb-6 pt-2 text-xs text-muted-foreground/60 flex items-center justify-center gap-2"
           aria-hidden
         >
-          <span>Scroll to explore</span>
+          <span>{t.scroll}</span>
           <span className="text-primary">↓</span>
         </div>
       </div>

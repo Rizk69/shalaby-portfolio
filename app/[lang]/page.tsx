@@ -1,5 +1,6 @@
 import { getPortfolioData } from "@/lib/portfolio-data";
-import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
+import { LOCALE_PATH, getDict, toLocale } from "@/lib/i18n";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
@@ -10,34 +11,41 @@ import { Education } from "@/components/Education";
 import { Languages } from "@/components/Languages";
 import { AppShowcase } from "@/components/AppShowcase";
 import { Footer } from "@/components/Footer";
-import { AskAI } from "@/components/AskAI";
-import { AskAILauncher } from "@/components/AskAILauncher";
 import { FibreStage } from "@/components/FibreStage";
 import { Playground } from "@/components/Playground";
 
-export default async function Portfolio() {
-  const data = await getPortfolioData();
+export default async function Portfolio({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const locale = toLocale((await params).lang);
+  const t = getDict(locale);
+  const data = await getPortfolioData(locale);
   const info = data.personalInfo;
+  const url = `${SITE_URL}${LOCALE_PATH[locale] === "/" ? "" : LOCALE_PATH[locale]}`;
 
   // Structured data so search engines understand who this page is about.
+  const place = info?.location.split(/[,،]/).map((s) => s.trim()) ?? [];
   const jsonLd = info
     ? {
         "@context": "https://schema.org",
         "@type": "ProfilePage",
-        url: SITE_URL,
-        description: SITE_DESCRIPTION,
+        url,
+        inLanguage: locale,
+        description: t.meta.description,
         mainEntity: {
           "@type": "Person",
           name: info.name,
           jobTitle: info.role,
           description: info.objective,
-          url: SITE_URL,
+          url,
+          image: `${SITE_URL}/portrait.webp`,
           email: `mailto:${info.email}`,
           address: {
             "@type": "PostalAddress",
-            // "Turaif, Saudi Arabia" -> locality + country
-            addressLocality: info.location.split(",")[0].trim(),
-            addressCountry: info.location.split(",").pop()?.trim(),
+            addressLocality: place[0],
+            addressCountry: place[place.length - 1],
           },
           knowsLanguage: info.languages?.map((l) => l.name),
           knowsAbout: data.skills.flatMap((s) => s.items ?? []).slice(0, 20),
@@ -62,14 +70,15 @@ export default async function Portfolio() {
       )}
 
       <FibreStage />
-      <Navbar />
+      <Navbar t={t.nav} locale={locale} />
 
       <main id="main" tabIndex={-1} className="relative z-10 outline-none">
-        {info && <Hero data={info} years={data.yearsOfExperience} />}
-        {info && <AskAI name={info.name} email={info.email} />}
-        <About years={data.yearsOfExperience} />
+        {info && <Hero data={info} years={data.yearsOfExperience} locale={locale} t={t.hero} />}
+        <About years={data.yearsOfExperience} locale={locale} t={t.about} />
         {info && (
           <Playground
+            t={t.playground}
+            locale={locale}
             name={info.name}
             role={info.role}
             location={info.location}
@@ -84,20 +93,21 @@ export default async function Portfolio() {
               }))}
           />
         )}
-        <Experience data={data.experiences} />
+        <Experience data={data.experiences} t={t.experience} />
         <AppShowcase
+          locale={locale}
+          t={{ ...t.showcase, ...t.shots }}
           projects={data.projects.filter(
             (p) => p.appStore?.screenshots && p.appStore.screenshots.length > 0
           )}
         />
-        <Projects data={data.projects} />
-        <Skills data={data.skills} />
-        <Education data={data.education} />
-        {info?.languages && <Languages data={info.languages} />}
+        <Projects data={data.projects} locale={locale} t={t.projects} shots={t.shots} />
+        <Skills data={data.skills} t={t.skills} />
+        <Education data={data.education} t={t.education} />
+        {info?.languages && <Languages data={info.languages} t={t.languages} />}
       </main>
 
-      {info && <Footer data={info} />}
-      {info && <AskAILauncher />}
+      {info && <Footer data={info} t={t.footer} />}
     </div>
   );
 }

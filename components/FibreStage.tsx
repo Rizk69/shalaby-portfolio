@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp, createFibres, drawFibres, getCoreState } from "@/lib/fibres";
+import { clamp, createFibres, drawFibres } from "@/lib/fibres";
+import { HEAD, HEIGHT, drawPortrait, loadPortrait, type Portrait } from "@/lib/portrait";
 
 /**
  * One fibre sculpture behind the whole page. Each section has a pose for it
- * (where it sits, how big, sphere or tail, how bright); while scrolling, the
- * sculpture blends between the poses of the sections in the middle of the
- * screen, so it travels and reshapes with the reader. In the AI section it
- * sits in the slot marked [data-fibre-follow] and reacts to the chat.
+ * (where it sits, how big, sphere or tail, how bright, and whether it shows
+ * Mohamed's portrait in light); while scrolling, the sculpture blends between
+ * the poses of the sections in the middle of the screen, so it travels and
+ * reshapes with the reader, and the portrait dissolves into the fibres.
+ * Poses are written for left-to-right pages and mirrored on right-to-left
+ * (Arabic) pages.
  */
 
 interface Pose {
@@ -21,37 +24,38 @@ interface Pose {
   angle: number;
   tail: number;
   alpha: number;
+  /** 1 = the points form the portrait, 0 = fibres only. */
+  face: number;
 }
-type Preset = Pose & { follow?: boolean };
 
-const KEYS = ["x", "y", "r", "spread", "angle", "tail", "alpha"] as const;
-const sphere = { spread: 1, angle: 0, tail: 1 };
+const KEYS = ["x", "y", "r", "spread", "angle", "tail", "alpha", "face"] as const;
+const sphere = { spread: 1, angle: 0, tail: 1, face: 0 };
+const portrait = { spread: 1, angle: 0, tail: 1, face: 1 };
+const off = { face: 0 };
 
 // Keyed by section id. DESKTOP from 1024px wide, COMPACT below.
-const DESKTOP: Record<string, Preset> = {
-  home: { x: 0.7, y: 0.5, r: 0.3, ...sphere, alpha: 1 },
-  ask: { x: 0, y: 0, r: 0.36, ...sphere, alpha: 1, follow: true },
-  about: { x: 0.8, y: 0.42, r: 0.13, spread: 0, angle: 2.75, tail: 3, alpha: 0.35 },
-  playground: { x: 0.08, y: 0.5, r: 0.12, spread: 0, angle: -0.3, tail: 3, alpha: 0.2 },
-  experience: { x: 1.04, y: 0.55, r: 0.14, spread: 0.1, angle: 3.25, tail: 2.8, alpha: 0.24 },
+const DESKTOP: Record<string, Pose> = {
+  home: { x: 0.78, y: 0.53, r: 0.32, ...portrait, alpha: 1 },
+  about: { x: 0.8, y: 0.42, r: 0.13, spread: 0, angle: 2.75, tail: 3, alpha: 0.4, ...off },
+  playground: { x: 0.08, y: 0.5, r: 0.12, spread: 0, angle: -0.3, tail: 3, alpha: 0.2, ...off },
+  experience: { x: 1.04, y: 0.55, r: 0.14, spread: 0.1, angle: 3.25, tail: 2.8, alpha: 0.24, ...off },
   showcase: { x: 0.5, y: 0.5, r: 0.1, ...sphere, alpha: 0.06 },
-  projects: { x: 0.92, y: 0.3, r: 0.12, spread: 0.2, angle: 2.9, tail: 3, alpha: 0.18 },
-  skills: { x: 1.04, y: 0.35, r: 0.14, spread: 0.1, angle: 2.95, tail: 2.8, alpha: 0.2 },
-  education: { x: 0.85, y: 0.5, r: 0.14, spread: 0.6, angle: 3.1, tail: 2.2, alpha: 0.35 },
-  contact: { x: 0.8, y: 0.42, r: 0.22, ...sphere, alpha: 0.9 },
+  projects: { x: 0.92, y: 0.3, r: 0.12, spread: 0.2, angle: 2.9, tail: 3, alpha: 0.18, ...off },
+  skills: { x: 1.04, y: 0.35, r: 0.14, spread: 0.1, angle: 2.95, tail: 2.8, alpha: 0.2, ...off },
+  education: { x: 0.85, y: 0.5, r: 0.14, spread: 0.6, angle: 3.1, tail: 2.2, alpha: 0.35, ...off },
+  contact: { x: 0.8, y: 0.45, r: 0.24, ...portrait, alpha: 0.9 },
 };
 
-const COMPACT: Record<string, Preset> = {
-  home: { x: 0.5, y: 0.23, r: 0.3, ...sphere, alpha: 1 },
-  ask: { x: 0, y: 0, r: 0.36, ...sphere, alpha: 1, follow: true },
-  about: { x: 1, y: 0.3, r: 0.25, spread: 0, angle: 2.8, tail: 2.6, alpha: 0.22 },
-  playground: { x: 0, y: 0.8, r: 0.25, spread: 0, angle: -0.4, tail: 2.6, alpha: 0.15 },
-  experience: { x: 1, y: 0.5, r: 0.25, spread: 0, angle: 3, tail: 2.6, alpha: 0.22 },
+const COMPACT: Record<string, Pose> = {
+  home: { x: 0.5, y: 0.25, r: 0.36, ...portrait, alpha: 1 },
+  about: { x: 1, y: 0.3, r: 0.25, spread: 0, angle: 2.8, tail: 2.6, alpha: 0.22, ...off },
+  playground: { x: 0, y: 0.8, r: 0.25, spread: 0, angle: -0.4, tail: 2.6, alpha: 0.15, ...off },
+  experience: { x: 1, y: 0.5, r: 0.25, spread: 0, angle: 3, tail: 2.6, alpha: 0.22, ...off },
   showcase: { x: 0.5, y: 0.5, r: 0.2, ...sphere, alpha: 0.05 },
-  projects: { x: 0, y: 0.3, r: 0.22, spread: 0, angle: 0.2, tail: 2.6, alpha: 0.15 },
-  skills: { x: 1, y: 0.6, r: 0.25, spread: 0, angle: 3.3, tail: 2.6, alpha: 0.22 },
-  education: { x: 0, y: 0.5, r: 0.25, spread: 0, angle: -0.1, tail: 2.6, alpha: 0.22 },
-  contact: { x: 0.5, y: 0.22, r: 0.3, ...sphere, alpha: 0.85 },
+  projects: { x: 0, y: 0.3, r: 0.22, spread: 0, angle: 0.2, tail: 2.6, alpha: 0.15, ...off },
+  skills: { x: 1, y: 0.6, r: 0.25, spread: 0, angle: 3.3, tail: 2.6, alpha: 0.22, ...off },
+  education: { x: 0, y: 0.5, r: 0.25, spread: 0, angle: -0.1, tail: 2.6, alpha: 0.22, ...off },
+  contact: { x: 1, y: 0.75, r: 0.25, spread: 0, angle: 3.4, tail: 2.6, alpha: 0.22, ...off },
 };
 
 export function FibreStage() {
@@ -62,6 +66,7 @@ export function FibreStage() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rtl = getComputedStyle(canvas).direction === "rtl";
 
     let w = 0;
     let h = 0;
@@ -70,12 +75,22 @@ export function FibreStage() {
     let compact = window.innerWidth < 1024;
     let fibres = createFibres(mobile ? 380 : 640);
     let sections: HTMLElement[] = [];
+    // The portrait arrives a moment after the page; until then (or if it
+    // fails to load) the fibres stand in for it.
+    let face: Portrait | null = null;
+    let faceAt = 0;
+    loadPortrait("/portrait", mobile ? 2 : 1)
+      .then((p) => {
+        face = p;
+        faceAt = performance.now();
+        if (reduce) still();
+      })
+      .catch(() => {});
 
-    const cur: Pose = { ...(compact ? COMPACT : DESKTOP).home };
-    let askShare = 0;
-    let think = 0;
-    let speak = 0;
-    let listen = 0;
+    const mirror = (p: Pose): Pose =>
+      rtl ? { ...p, x: 1 - p.x, angle: Math.PI - p.angle } : p;
+
+    const cur: Pose = { ...mirror((compact ? COMPACT : DESKTOP).home) };
     let t = 2.4;
     let yaw = 0.6;
     let tx = 0;
@@ -91,9 +106,8 @@ export function FibreStage() {
       const presets = compact ? COMPACT : DESKTOP;
       const b0 = h * 0.3;
       const b1 = h * 0.7;
-      const acc: Pose = { x: 0, y: 0, r: 0, spread: 0, angle: 0, tail: 0, alpha: 0 };
+      const acc: Pose = { x: 0, y: 0, r: 0, spread: 0, angle: 0, tail: 0, alpha: 0, face: 0 };
       let total = 0;
-      let ask = 0;
       for (const el of sections) {
         const p = presets[el.id];
         if (!p) continue;
@@ -101,46 +115,54 @@ export function FibreStage() {
         const overlap = Math.min(rect.bottom, b1) - Math.max(rect.top, b0);
         if (overlap <= 0) continue;
         const weight = overlap / (b1 - b0);
-        let pose: Pose = p;
-        if (p.follow) {
-          const slot = el.querySelector("[data-fibre-follow]")?.getBoundingClientRect();
-          if (slot && slot.width > 0) {
-            pose = {
-              ...p,
-              x: (slot.left + slot.width / 2) / w,
-              y: (slot.top + slot.height / 2) / h,
-              r: (p.r * Math.min(slot.width, slot.height)) / Math.min(w, h),
-            };
-          }
-          ask += weight;
-        }
+        const pose = mirror(p);
         for (const k of KEYS) acc[k] += pose[k] * weight;
         total += weight;
       }
       if (total === 0) return null;
       for (const k of KEYS) acc[k] /= total;
-      askShare = ask / total;
       return acc;
     };
 
-    const draw = (grow: number) => {
+    const draw = (grow: number, now: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
+      // How much of the portrait is showing; it assembles over ~3s.
+      const assembled = face ? (reduce ? 1 : clamp((now - faceAt) / 3000, 0, 1)) : 0;
+      const shown = face ? cur.face : 0;
+      const R = cur.r * Math.min(w, h);
+      // With the portrait up, the fibres become a halo behind his head.
+      const flip = rtl ? -1 : 1;
+      const halo = shown * assembled;
       drawFibres(ctx, fibres, {
-        cx: cur.x * w,
-        cy: cur.y * h,
-        R: cur.r * Math.min(w, h),
+        cx: cur.x * w + flip * HEAD.x * HEIGHT * R * halo,
+        cy: cur.y * h + HEAD.y * HEIGHT * R * halo,
+        R: R * (1 - 0.12 * halo),
         t,
-        yaw: yaw + mx * 0.9 + listen * 0.45,
-        pitch: -0.32 + my * 0.6 + listen * 0.25,
+        yaw: yaw + mx * 0.9,
+        pitch: -0.32 + my * 0.6,
         spread: cur.spread,
         angle: cur.angle,
         tail: cur.tail,
         grow,
-        think,
-        speak,
-        alpha: cur.alpha,
+        alpha: cur.alpha * (1 - shown * (1 - 0.55 * assembled)),
       });
+      if (face && shown > 0.01) {
+        drawPortrait(ctx, face, {
+          cx: cur.x * w,
+          cy: cur.y * h,
+          R,
+          t,
+          yaw: yaw + mx * 0.9,
+          pitch: -0.32 + my * 0.6,
+          tiltX: mx,
+          flip: rtl,
+          dpr,
+          tiltY: my,
+          form: shown * assembled,
+          alpha: cur.alpha * Math.min(1, shown * 1.5),
+        });
+      }
     };
 
     const frame = (now: number) => {
@@ -150,32 +172,22 @@ export function FibreStage() {
       const goal = target();
       const ease = Math.min(1, dt * 5);
       if (goal) for (const k of KEYS) cur[k] += (goal[k] - cur[k]) * ease;
-
-      const s = getCoreState();
-      const live = Math.min(1, dt * 3.5);
-      think += ((s === "thinking" ? askShare : 0) - think) * live;
-      speak += ((s === "speaking" ? askShare : 0) - speak) * live;
-      listen += ((s === "listening" ? askShare : 0) - listen) * live;
       mx += (tx - mx) * Math.min(1, dt * 2.5);
       my += (ty - my) * Math.min(1, dt * 2.5);
-      t += dt * (1 + think * 2.4 + speak * 0.7);
-      yaw += dt * (0.2 + think * 0.4);
-
-      draw(clamp((now - start) / 1800, 0, 1));
+      t += dt;
+      yaw += dt * 0.2;
+      draw(clamp((now - start) / 1800, 0, 1), now);
       raf = requestAnimationFrame(frame);
     };
 
     // Reduced motion: no clock; redraw only when scrolling or resizing.
     const still = () => {
       if (raf) return;
-      raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame((now) => {
         raf = 0;
         const goal = target();
         if (goal) Object.assign(cur, goal);
-        const s = getCoreState();
-        think = s === "thinking" ? askShare : 0;
-        speak = s === "speaking" ? askShare : 0;
-        draw(1);
+        draw(1, now);
       });
     };
 
@@ -206,7 +218,6 @@ export function FibreStage() {
     resize();
     if (reduce) {
       window.addEventListener("scroll", still, { passive: true });
-      window.addEventListener("corestate", still);
       still();
     } else {
       window.addEventListener("pointermove", onMove, { passive: true });
@@ -217,7 +228,6 @@ export function FibreStage() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("scroll", still);
-      window.removeEventListener("corestate", still);
       window.removeEventListener("pointermove", onMove);
     };
   }, []);

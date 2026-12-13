@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06b6d4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11-ff0080?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion)
 
-A single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Lenis smooth-scroll. The hero is a live Flutter "hot reload" playground. Live App Store metadata (icons, ratings, screenshots) is pulled at build time and gracefully scraped when the iTunes API falls short.
+A single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Lenis smooth-scroll. In English and Arabic (right-to-left), with a hero portrait that assembles out of light and a live Flutter "hot reload" playground. Live App Store metadata (icons, ratings, screenshots) is pulled at build time and gracefully scraped when the iTunes API falls short.
 
 [Live Demo →](https://m-shalaby.me)  ·  [Email](mailto:mrizk5500@icloud.com)  ·  [LinkedIn](https://www.linkedin.com/in/mohamed-rizk-shalaby)
 
@@ -20,7 +20,8 @@ A single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Leni
 
 ## ✨ Highlights
 
-- **AI assistant**: visitors ask about my apps, experience and skills in Arabic or English, and Claude answers from my CV (`/api/chat`, streamed)
+- **English and Arabic**: English at `/`, Arabic at `/ar` with a full right-to-left layout (IBM Plex Sans Arabic); the navbar switches language and keeps your section
+- **Half human, half AI portrait**: points of light gather from the fibre sculpture into my silhouette, then a scan line resolves them into a portrait split down the face: one half the real photo, the other a neural mesh of light. The fibres turn behind it as a halo; scrolling dissolves it back into the sculpture
 - **Hot Reload playground hero**: edit the values in a `main.dart` snippet (accent colour, brightness, layout, debug paint) and the phone preview reloads, just like `flutter run`. Press `r` to hot reload.
 - **Sticky AppShowcase** — a pinned phone in the middle of the viewport that cross-fades screenshots while content swaps as you scroll
 - **Real App Store data** — iTunes Lookup API + HTML scrape fallback for icons, ratings, and screenshots
@@ -29,7 +30,7 @@ A single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Leni
 - **Active section indicator** in the Navbar (IntersectionObserver + Framer Motion `layoutId`)
 - **Filterable Projects grid**
 - **Flutter-brand palette**: deep navy with Flutter blue, Bricolage Grotesque for text and JetBrains Mono only for real code
-- Static pages plus one serverless route (`/api/chat`) for the AI assistant
+- Fully static pages (both languages prerendered)
 
 ## 🧱 Tech Stack
 
@@ -47,14 +48,14 @@ A single-page portfolio built with Next.js 15, Tailwind, Framer Motion, and Leni
 
 ```
 app/
-  layout.tsx          Root layout · next/font · SEO metadata · skip link
-  page.tsx            Composes all sections · JSON-LD (Person schema)
+  [lang]/layout.tsx   Root layout per language (lang/dir) · fonts · SEO + hreflang
+  [lang]/page.tsx     Composes all sections · JSON-LD (Person schema)
+  [lang]/not-found.tsx 404 styled as a Flutter route error
   globals.css         Theme variables · utilities · reduced-motion rules
   icon.svg            Favicon (M. monogram)
   apple-icon.tsx      iOS home-screen icon (generated PNG)
   opengraph-image.tsx Link-preview card for LinkedIn / WhatsApp / X
   sitemap.ts · robots.ts · manifest.ts
-  not-found.tsx       404 styled as a Flutter route error
 
 components/
   Navbar.tsx          Active-section pill nav · mobile menu
@@ -68,7 +69,7 @@ components/
   Skills.tsx          Skills by category
   Education.tsx       Degrees and training
   Languages.tsx       Spoken languages
-  AskAI.tsx           AI assistant chat (streams from /api/chat)
+  FibreStage.tsx      Background canvas: fibre sculpture + portrait, posed per section
   Footer.tsx          Contact CTA + socials
   SmoothScroll.tsx    Lenis provider
   ScrollProgress.tsx  Top progress bar
@@ -77,11 +78,17 @@ components/
 
 lib/
   app-store.ts        iTunes Lookup + HTML scrape fallback
-  portfolio-data.ts   Loads JSON + enriches projects with App Store data
+  portfolio-data.ts   Loads JSON (+ Arabic overlay) and App Store data
+  i18n.ts             Languages and all interface text (English + Arabic)
+  fibres.ts           Fibre sculpture renderer
+  portrait.ts         Portrait renderer (points → scan → photo)
   site.ts             Site URL, title, description (SEO)
 
 types/portfolio.ts    Domain types
 public/portfolio-data.json    Source of truth for content
+public/portfolio-data.ar.json Arabic text for the same ids
+public/portrait.webp · .bin   Hero portrait (made by scripts/portrait.py)
+scripts/portrait.py           Builds the portrait from a photo
 ```
 
 ## 🚀 Local Development
@@ -105,30 +112,20 @@ npm run check      # TypeScript check
 Open [`public/portfolio-data.json`](./public/portfolio-data.json) and edit:
 
 - `personalInfo` — name, role, tagline, contacts, languages
-  (the AI assistant answers from this same file, so it stays in sync)
 - `experiences` — job entries with role, company, period, achievements
 - `projects` — name, category, description, technologies, optional `storeLink`
 - `skills` — categorized skill groups
 - `education` — degrees + training
+
+Arabic text lives in [`public/portfolio-data.ar.json`](./public/portfolio-data.ar.json): same ids, only the fields that need translating (links, contacts and technologies come from the English file). Interface text for both languages is in [`lib/i18n.ts`](./lib/i18n.ts).
+
+To change the hero portrait, run `python scripts/portrait.py photo.jpg --box LEFT TOP RIGHT BOTTOM` (instructions at the top of the script).
 
 When a project has a `storeLink` to `apps.apple.com`, the build automatically pulls the live icon, rating, and screenshots — no manual work needed.
 
 ## 🚢 Deploy
 
 Pushes to `main` auto-deploy on Vercel.
-
-### AI assistant setup
-
-The chat needs a Claude API key. In Vercel → Project → Settings → Environment Variables, add:
-
-| Variable | Value |
-|---|---|
-| `ANTHROPIC_API_KEY` | A key from [platform.claude.com](https://platform.claude.com) |
-| `ANTHROPIC_MODEL` | Optional. Defaults to `claude-opus-5-5` |
-
-Without the key the site still works; the chat just says the assistant isn't available. Set a monthly spend limit in the Claude Console, since the endpoint is public. The route also caps question length, conversation length and requests per visitor.
-
-For local testing, put the key in `.env.local` (git-ignored).
 
 ```bash
 git push origin main

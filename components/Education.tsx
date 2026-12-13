@@ -1,17 +1,19 @@
 import type { Education as EducationType } from "@/types/portfolio";
 import { SectionHeading } from "./SectionHeading";
+import type { Dict } from "@/lib/i18n";
 
 interface EducationProps {
   data: EducationType[];
+  t: Dict["education"];
 }
 
-export function Education({ data }: EducationProps) {
+export function Education({ data, t }: EducationProps) {
   if (!data?.length) return null;
 
   return (
     <section id="education" className="pt-20 md:pt-28 border-t border-border">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <SectionHeading title="Education" />
+        <SectionHeading title={t.title} />
 
         <ol className="border-b border-border">
           {data.map((item) => (

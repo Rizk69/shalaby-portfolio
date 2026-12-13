@@ -5,13 +5,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, Images } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
+import { fill, type Dict, type Locale } from "@/lib/i18n";
 
 interface AppScreenshotsProps {
   appName: string;
   screenshots: string[];
+  locale: Locale;
+  t: Dict["shots"];
 }
 
-export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
+export function AppScreenshots({ appName, screenshots, locale, t }: AppScreenshotsProps) {
+  const direction = locale === "ar" ? "rtl" : "ltr";
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const autoplay = useRef(
@@ -32,6 +36,7 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
       align: "start",
       dragFree: false,
       containScroll: "trimSnaps",
+      direction,
     },
     [autoplay.current]
   );
@@ -55,7 +60,7 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
       <div className="mt-5 pt-5 border-t border-border">
         <div className="flex items-center justify-between mb-3">
           <span className="text-[11px] text-muted-foreground font-medium">
-            Screenshots
+            {t.title}
           </span>
           <button
             type="button"
@@ -63,7 +68,7 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
             className="text-[11px] font-medium text-primary hover:text-primary/80 inline-flex items-center gap-1 transition-colors"
           >
             <Images className="w-3.5 h-3.5" />
-            View all
+            {t.viewAll}
           </button>
         </div>
 
@@ -84,7 +89,7 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={src}
-                      alt={`${appName} screenshot ${i + 1}`}
+                      alt={fill(t.alt, { name: appName, n: i + 1 })}
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                       draggable={false}
@@ -114,7 +119,7 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
                     ? "w-5 bg-primary"
                     : "w-1 bg-white/15 hover:bg-white/30"
                 }`}
-                aria-label={`Go to screenshot ${i + 1}`}
+                aria-label={fill(t.goTo, { n: i + 1 })}
               />
             ))}
           </div>
@@ -124,6 +129,8 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
       <AnimatePresence>
         {openIndex !== null && (
           <ScreenshotLightbox
+            t={t}
+            direction={direction}
             appName={appName}
             screenshots={screenshots}
             startIndex={openIndex}
@@ -136,6 +143,8 @@ export function AppScreenshots({ appName, screenshots }: AppScreenshotsProps) {
 }
 
 interface LightboxProps {
+  t: Dict["shots"];
+  direction: "ltr" | "rtl";
   appName: string;
   screenshots: string[];
   startIndex: number;
@@ -143,6 +152,8 @@ interface LightboxProps {
 }
 
 function ScreenshotLightbox({
+  t,
+  direction,
   appName,
   screenshots,
   startIndex,
@@ -153,6 +164,7 @@ function ScreenshotLightbox({
     startIndex,
     align: "center",
     containScroll: "trimSnaps",
+    direction,
   });
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -180,8 +192,10 @@ function ScreenshotLightbox({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") scrollPrev();
-      if (e.key === "ArrowRight") scrollNext();
+      // In right-to-left the next screenshot is on the left.
+      const rtl = direction === "rtl";
+      if (e.key === "ArrowLeft") (rtl ? scrollNext : scrollPrev)();
+      if (e.key === "ArrowRight") (rtl ? scrollPrev : scrollNext)();
     };
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -190,7 +204,7 @@ function ScreenshotLightbox({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [onClose, scrollPrev, scrollNext]);
+  }, [onClose, scrollPrev, scrollNext, direction]);
 
   return (
     <motion.div
@@ -202,7 +216,7 @@ function ScreenshotLightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`${appName} screenshots`}
+      aria-label={fill(t.dialog, { name: appName })}
       // Stops Lenis smooth-scroll from scrolling the page behind the dialog
       data-lenis-prevent
     >
@@ -213,7 +227,7 @@ function ScreenshotLightbox({
       >
         <div>
           <div className="text-xs text-muted-foreground">
-            Showcase
+            {t.showcase}
           </div>
           <div className="text-lg md:text-xl font-bold text-foreground">
             {appName}
@@ -231,7 +245,7 @@ function ScreenshotLightbox({
             type="button"
             onClick={onClose}
             className="p-2 rounded-lg bg-secondary/60 border border-border text-foreground hover:bg-white/10 transition-colors"
-            aria-label="Close"
+            aria-label={t.close}
           >
             <X className="w-5 h-5" />
           </button>
@@ -256,7 +270,7 @@ function ScreenshotLightbox({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={src}
-                    alt={`${appName} screenshot ${i + 1}`}
+                    alt={fill(t.alt, { name: appName, n: i + 1 })}
                     className="w-full h-full object-cover"
                     draggable={false}
                   />
@@ -271,19 +285,19 @@ function ScreenshotLightbox({
           type="button"
           onClick={scrollPrev}
           disabled={selectedIndex === 0}
-          className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-secondary/80 border border-white/10 backdrop-blur-md text-foreground items-center justify-center hover:bg-primary hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-          aria-label="Previous"
+          className="hidden md:flex absolute start-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-secondary/80 border border-white/10 backdrop-blur-md text-foreground items-center justify-center hover:bg-primary hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          aria-label={t.prev}
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-5 h-5 rtl:-scale-x-100" />
         </button>
         <button
           type="button"
           onClick={scrollNext}
           disabled={selectedIndex === screenshots.length - 1}
-          className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-secondary/80 border border-white/10 backdrop-blur-md text-foreground items-center justify-center hover:bg-primary hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-          aria-label="Next"
+          className="hidden md:flex absolute end-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-secondary/80 border border-white/10 backdrop-blur-md text-foreground items-center justify-center hover:bg-primary hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          aria-label={t.next}
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-5 h-5 rtl:-scale-x-100" />
         </button>
       </div>
 
@@ -302,7 +316,7 @@ function ScreenshotLightbox({
                 ? "w-8 bg-primary"
                 : "w-1.5 bg-white/20 hover:bg-white/40"
             }`}
-            aria-label={`Go to screenshot ${i + 1}`}
+            aria-label={fill(t.goTo, { n: i + 1 })}
           />
         ))}
       </div>

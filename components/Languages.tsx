@@ -1,11 +1,13 @@
 import type { Language } from "@/types/portfolio";
+import type { Dict } from "@/lib/i18n";
 
 interface LanguagesProps {
   data: Language[];
+  t: Dict["languages"];
 }
 
 /** Sits directly under Education and reuses its row layout. */
-export function Languages({ data }: LanguagesProps) {
+export function Languages({ data, t }: LanguagesProps) {
   if (!data?.length) return null;
 
   return (
@@ -16,7 +18,7 @@ export function Languages({ data }: LanguagesProps) {
             id="languages-title"
             className="md:col-span-3 text-sm font-medium text-foreground md:pt-1"
           >
-            Languages
+            {t.title}
           </h2>
           <ul className="md:col-span-9 flex flex-wrap gap-x-10 gap-y-2">
             {data.map((lang) => (
