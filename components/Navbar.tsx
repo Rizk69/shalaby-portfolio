@@ -91,7 +91,7 @@ export function Navbar({ t, locale }: NavbarProps) {
 
         <nav
           aria-label={t.main}
-          className="hidden md:flex items-center gap-1 bg-secondary/30 border border-border backdrop-blur-md rounded-full p-1">
+          className="hidden lg:flex items-center gap-1 bg-secondary/30 border border-border backdrop-blur-md rounded-full p-1">
           {LINKS.map((link) => {
             const isActive = active === link.id;
             return (
@@ -118,7 +118,7 @@ export function Navbar({ t, locale }: NavbarProps) {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           {switchLink(
             "px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
           )}
@@ -130,7 +130,7 @@ export function Navbar({ t, locale }: NavbarProps) {
           </a>
         </div>
 
-        <div className="md:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           {switchLink(
             "px-3 py-2 rounded-lg text-sm font-medium text-foreground border border-border bg-secondary/60"
           )}
@@ -159,7 +159,7 @@ export function Navbar({ t, locale }: NavbarProps) {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border mt-4"
+            className="lg:hidden bg-background/95 backdrop-blur-xl border-b border-border mt-4"
           >
             <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-1">
               {LINKS.map((link) => (

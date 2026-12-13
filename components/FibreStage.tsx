@@ -130,13 +130,26 @@ export function FibreStage() {
       // How much of the portrait is showing; it assembles over ~3s.
       const assembled = face ? (reduce ? 1 : clamp((now - faceAt) / 3000, 0, 1)) : 0;
       const shown = face ? cur.face : 0;
-      const R = cur.r * Math.min(w, h);
+      let R = cur.r * Math.min(w, h);
+      let cy = cur.y * h;
+      if (compact && cur.face > 0) {
+        // Below 1024px the hero leaves the top 44% of the screen for the
+        // portrait. Fit the bust (hair at 8% of its height, faded out by
+        // 84%) between the navbar and that line, whatever the aspect, so a
+        // tablet or a wide, short window doesn't push his head under the nav.
+        const NAV = 72;
+        const fitR = Math.max(30, (0.44 * h - NAV) / (0.76 * HEIGHT));
+        const fitted = Math.min(R, fitR);
+        const fittedY = NAV + 0.38 * HEIGHT * fitted;
+        R += (fitted - R) * cur.face;
+        cy += (fittedY - cy) * cur.face;
+      }
       // With the portrait up, the fibres become a halo behind his head.
       const flip = rtl ? -1 : 1;
       const halo = shown * assembled;
       drawFibres(ctx, fibres, {
         cx: cur.x * w + flip * HEAD.x * HEIGHT * R * halo,
-        cy: cur.y * h + HEAD.y * HEIGHT * R * halo,
+        cy: cy + HEAD.y * HEIGHT * R * halo,
         R: R * (1 - 0.12 * halo),
         t,
         yaw: yaw + mx * 0.9,
@@ -150,7 +163,7 @@ export function FibreStage() {
       if (face && shown > 0.01) {
         drawPortrait(ctx, face, {
           cx: cur.x * w,
-          cy: cur.y * h,
+          cy,
           R,
           t,
           yaw: yaw + mx * 0.9,
